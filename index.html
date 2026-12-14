@@ -780,7 +780,7 @@ function onlineGuestFrame(dt) {
   ray.setFromCamera(ptr, cam);
   const hit = ray.ray.intersectPlane(onlineFarPlane, v3);
   if (hit || keyboardPaddleActive()) {
-    const x = keyboardPaddleActive()?cl(onlineRemote.x-(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(-v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
+    const x = keyboardPaddleActive()?cl(onlineRemote.x+(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(-v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
     const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
     onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: -aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
     C.x = x; C.y = y; C.vx = vx; C.vy = vy;
