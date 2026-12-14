@@ -197,6 +197,7 @@ io.on('connection', socket => {
       p: arr(payload?.p, 7, 100),
       c: arr(payload?.c, 4, 100),
       score,
+      bounces: Math.round(clamp(payload?.bounces, 0, 2)),
       phase: ['serve', 'rally', 'point', 'over'].includes(payload?.phase) ? payload.phase : 'serve',
       serving: payload?.serving ? 1 : 0,
       hitBy: payload?.hitBy === -1 ? -1 : 1,
