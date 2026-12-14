@@ -580,9 +580,17 @@ function upd(dt){PS.t+=dt;CS.t+=dt;for(let i=Q.length-1;i>=0;i--){Q[i].t-=dt;if(
   if(P.jump){P.bx=tx;P.bz=tz;P.by=ty;P.vx=P.vy=0;P.jump=0}
   else{const k=1-Math.exp(-dt*14),ox=P.bx,oz=P.bz,oy=P.by;P.bx+=(tx-P.bx)*k;P.bz+=(tz-P.bz)*k;P.by+=(ty-P.by)*k;const a=1-Math.exp(-dt*16);P.vx+=(cl((P.bx-ox)/dt,-18,18)-P.vx)*a;P.vy+=(cl(-(P.bz-oz)/dt+(P.by-oy)/dt*.5,-18,18)-P.vy)*a}}
  {P.x=P.bx;P.y=P.by;let hz=RHOME;PATH.count=0;if(ph=='rally'){if(hitBy==-1&&B.vz>0){const mz=mark(B,Math.max(0,(serving?2:1)-bs.length));if(B.z>-.1)hz=mz}else if(hitBy==1&&B.vz<0)preview()}else if(C.sa)mark({x:B.x,y:1.3,z:B.z,vx:C.sv.vx,vy:C.sv.vy,vz:C.sv.vz,wx:C.sv.wx,wy:C.sv.wy,wz:0},2);P.rd+=(hz-P.rd)*(1-Math.exp(-dt*(hz<P.rd?14:8)));rz=P.rd+cl((P.bz-1.2)*.15,-.08,.08)}
+ const onlineHumanOpponent=M?.mode==='online'&&onlineRole==='host';
  const trk=ph=='rally'&&hitBy==1&&B.vz<0;cz+=((trk?cl(B.z,-1.75,-.45):-RZ)-cz)*(1-Math.exp(-dt*40));
- if(trk){C.rc-=dt;if(C.rc<=0){C.pt-=dt;if(C.pt<=0){C.pt=C.pi;pred()}}}else{C.tg.x=0;C.tg.y=1}
- const sp=(trk&&C.rc<=0?C.spd:C.spd*.8)*dt;let dx=C.tg.x-C.x,dy=C.tg.y-C.y,d=Math.hypot(dx,dy);if(d>sp){dx*=sp/d;dy*=sp/d}C.x+=dx;C.y+=dy;{const a=1-Math.exp(-dt*20);C.vx+=(dx/dt-C.vx)*a;C.vy+=(dy/dt-C.vy)*a}
+ if(onlineHumanOpponent){
+  const q=onlineRemote,age=Date.now()-q.sentAt;
+  if(age<900){C.x=q.x;C.y=q.y;C.vx=q.vx;C.vy=q.vy;}
+  else{C.vx*=.85;C.vy*=.85;}
+  C.tg.x=C.x;C.tg.y=C.y;
+ }else{
+  if(trk){C.rc-=dt;if(C.rc<=0){C.pt-=dt;if(C.pt<=0){C.pt=C.pi;pred()}}}else{C.tg.x=0;C.tg.y=1}
+  const sp=(trk&&C.rc<=0?C.spd:C.spd*.8)*dt;let dx=C.tg.x-C.x,dy=C.tg.y-C.y,d=Math.hypot(dx,dy);if(d>sp){dx*=sp/d;dy*=sp/d}C.x+=dx;C.y+=dy;{const a=1-Math.exp(-dt*20);C.vx+=(dx/dt-C.vx)*a;C.vy+=(dy/dt-C.vy)*a}
+ }
  if(C.sa&&ph!='serve')C.sa=0;
  if(C.sa){C.st+=dt;const u=cl(C.st/.85,0,1),e=v=>{v=cl(v,0,1);return v*v*(3-2*v)};B.y=1.3+.22*Math.sin(Math.PI*u);   // トス
   C.x=C.x0+(B.x-C.x0)*e(u/.5);C.y=u<.45?C.y0+(1.08-C.y0)*e(u/.45):1.08+.22*(u-.45)/.55;C.bk=1-e((u-.55)/.45);if(u>=1)cpuServeHit()}
