@@ -516,9 +516,9 @@ const SVB={},SVKEY={};
 /* ふつうにクリックしながら素早く振った場合: 上=ロング 下=下回転 横=横回転 */
 function swingServe(){const x=P.vx,y=P.vy;if(Math.hypot(x,y)<6)return null;return Math.abs(x)>Math.abs(y)?(x>0?4:5):y>0?1:2}
 function toss(){SA.on=1;SA.hit=null;SA.tap=0;SA.kind=null;au=0;SA.s0=FPR.slice();tossing=1;acc=0;B.x=TOSSX;B.y=1.1;B.z=1.5;B.vx=B.vz=0;B.vy=3;B.wx=B.wy=B.wz=0;snd(800,.05,'triangle',.08);$('hint').textContent=trText(matchMedia('(pointer:coarse)').matches?'輪が重なる瞬間にもう一度タップ':'輪が重なる瞬間にクリック  A=左横 D=右横 W=ロング S=下回転（W/S+A/Dで組み合わせ）')}
-function simS(b,vx,vy,vz,t){const s={x:b.x,y:b.y,z:b.z,vx,vy,vz,wx:t.wx,wy:t.wy||0,wz:0};let z=[],yn=9;for(let i=0;i<360;i++){const pv=s.vy,pz=s.z;step(s,H,1);if(pv<0&&s.vy>0&&s.y<1)z.push(s.z);if(pz*s.z<0&&s.vz<0)yn=s.y;if(s.z<-1.7||s.y<.2||z.length>=3)break}return{ok:z.length>=2&&z[0]>.05&&z[0]<1.3&&z[1]<-.1&&z[1]>-1.3&&yn>NT+BR+.03,z2:z[1]}}
+function simS(b,vx,vy,vz,t){const s={x:b.x,y:b.y,z:b.z,vx,vy,vz,wx:t.wx,wy:t.wy||0,wz:0};let z=[],yn=9;for(let i=0;i<240;i++){const pv=s.vy,pz=s.z;step(s,H,1);if(pv<0&&s.vy>0&&s.y<1)z.push(s.z);if(pz*s.z<0&&s.vz<0)yn=s.y;if(s.z<-1.7||s.y<.2||z.length>=3)break}return{ok:z.length>=2&&z[0]>.05&&z[0]<1.3&&z[1]<-.1&&z[1]>-1.3&&yn>NT+BR+.03,z2:z[1]}}
 function serveHit(){const k=SA.kind??svKind()??swingServe()??0;SA.kind=k;svCam=1;const MV=[cl(P.vx,-14,14),cl(P.vy,-14,14)],t0=SVT[k]||SVT[0],g=Math.abs(au-SWEET),rk=g<.04?2:g<.11?1:0,sk=[.6,1,1.5][rk],t={...t0,wx:t0.wx*sk-MV[1]*18,wy:(t0.wy||0)*sk-MV[0]*14},f=[.9,1,1.15][rk],lm=t0.wy?.35:.7,zt=cl([-.5,-1.15,-.2,-.9,-.7,-.7,-1,-1,-.6,-.6][k]+(P.bz-1.2)*.5-MV[1]*.03,-1.2,-.15),vx=(aim()?aim()*lm*.9:cl(P.bx*.4,-lm,lm))-B.x*.8+MV[0]*.02,vz=t.vz*f*(1+MV[1]*.015);SA.hit=au;SA.p0=SA.pp?SA.pp.slice():[P.x,P.y,rz];SA.k=[B.x,B.y,1.5];let best=null,bd=1e9;
- let vzu=vz;for(const m of [1,.85,1.15,.7]){for(let vy=-2;vy<=3;vy+=.5){const r=simS(B,vx,vy,vz*m,t);if(r.ok){const e=Math.abs(r.z2-zt);if(e<bd){bd=e;best=vy}}}if(best!=null){vzu=vz*m;break}}
+ let vzu=vz;for(const m of [1,.85,1.15]){for(let vy=-1.5;vy<=2.25;vy+=.75){const r=simS(B,vx,vy,vz*m,t);if(r.ok){const e=Math.abs(r.z2-zt);if(e<bd){bd=e;best=vy}}}if(best!=null){vzu=vz*m;break}}
  if(best==null)best=t.vy;B.vx=vx;B.vy=best;B.vz=vzu;B.wx=t.wx;B.wy=t.wy||0;B.wz=0;tossing=0;hitBy=1;bs=[];serving=1;ph='rally';setCpu();snd(500,.08,'square',.1,300);$('hint').textContent='';if(rk==2){C.e.x*=1.8;C.e.y*=1.8;C.rc+=.07;pop('PERFECT '+t0.n,'#ffd740');ring(0xffd740);snd(1100,.15,'triangle',.12,1600)}else pop(t0.n+(rk?'':au<SWEET?'（はやい）':'（おそい）'),rk?'#b9f6ca':'#fff')}
 function svRender(){$('svp').innerHTML='';void SVT.map((t,i)=>`<button class="b s ${(S.sv|0)==i?'on':''}" onclick="S.sv=${i};save();hud();toss()">${trText(t.n)}</button>`).join('')}
 function svSel(){ui(`<h2>サーブを選択</h2><div class=row>${SVT.map((t,i)=>`<button class="b ${(S.sv|0)==i?'':'g'} s" style="min-width:130px" onclick="S.sv=${i};save();svSel()">${t.n}<br><small>${t.d}</small></button>`).join('')}</div><small>試合中は右上のボタンか数字キー1〜6で変更できます</small>${btn('試合開始','start0(PC)')}${btn('戻る','home()','g')}`)}
@@ -621,7 +621,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
   C.sw*=Math.exp(-dt*9);const appr=ph=='rally'&&hitBy==1&&B.vz<0&&B.z<.6;if(appr&&(B.z-C.hz)/Math.max(.5,-B.vz)<.07)C.sw=Math.max(C.sw,.9);
  if(!C.sa)C.bk+=((appr&&C.sw<.5?1:0)-C.bk)*(1-Math.exp(-dt*10));C.sws+=(C.sw-C.sws)*(1-Math.exp(-dt*35));
  {const z=C.sa?B.z:cz,f=follow(CS),w=cpuWind(),v=f.map((x,i)=>x+w[i]),x=C.x-v[0]*1.6,zz=z-v[2]*1.6,y=C.y+v[1]*1.6;CR.position.set(x,lift(x,y,zz),zz);
- CR.rotation.set(cl(-C.vy*.03,-.4,.4)-v[3]*1.2,Math.PI,cl(C.vx*.03,-.4,.4)+v[4]*1.2)}
+ CR.rotation.set(cl(-C.vy*.03,-.4,.4)-v[3]*1.2,Math.PI,cl(C.vx*.03,-.4,.4)+v[4]*1.2);if(M?.mode==='online'&&(onlineRole==='guest'||onlineRole==='host')){const q=onlineRole==='guest'?{aim:aim(),tilt:tilt()}:onlineRemote;CR.rotation.y=Math.PI+(q.aim||0)*.7;CR.rotation.x-= (q.tilt||0)*.5}}
  unbury(PR);unbury(CR);
  if(RP.on)replayPose();else if(run&&!paused&&(ph=='rally'||ph=='point')&&M){RT+=dt;REC.push({t:RT,b:[B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz],p:[PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z],c:[CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z]});while(REC.length&&REC[0].t<RT-7)REC.shift()}
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.m.scale.setScalar(1+f.t*14);f.m.material.opacity=1-f.t/.4;if(f.t>.4){sc.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();FX.splice(i,1)}}
@@ -782,7 +782,7 @@ function onlineGuestFrame(dt) {
   if (hit || keyboardPaddleActive()) {
     const x = keyboardPaddleActive()?cl(onlineRemote.x-(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
     const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
-    onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: -aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
+    onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
     C.x = x; C.y = y; C.vx = vx; C.vy = vy;
     onlinePrev = { x, y, at: now };
   }
