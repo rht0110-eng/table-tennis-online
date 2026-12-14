@@ -258,8 +258,8 @@ function predP(src,nb){const s={...src};nb=Math.max(0,nb-1);let up=nb==0?1:0,px=
  /* 短い球は台より下に落ちる前に拾う */
  if(up&&s.vy<0&&s.y<TY+.07&&s.z>0){px=s.x;py=s.y;pz=s.z;break}}PM.x=cl(px,-1.5,1.5);PM.y=cl(py,.4,1.7);PM.z=cl(pz,.1,1.75)}
 /* 球の通り道: srcから打つ位置までを点にする。戻り値はラケットの奥行き */
-const PN=140,PATH=new THREE.InstancedMesh(new THREE.SphereGeometry(.016,8,6),new THREE.MeshBasicMaterial({color:0xffe14a,transparent:true,opacity:.5,depthWrite:false,depthTest:false}),PN),pd=new THREE.Object3D();PATH.frustumCulled=false;PATH.renderOrder=8;PATH.count=0;sc.add(PATH);
-function mark(src,nb){predP(src,nb);const mz=PM.z<1.4?cl(PM.z-.08,.12,RHOME):RHOME,q={...src};let n=0;for(let k=0;k<600&&q.z<mz-.15&&q.vz>0&&q.y>BR;k++){if(k%4==0&&n<PN){pd.position.set(q.x,q.y,q.z);pd.updateMatrix();PATH.setMatrixAt(n++,pd.matrix)}step(q,H,1)}if(q.z>=mz-.15){PM.x=q.x;PM.y=q.y;PM.z=q.z}PATH.count=n;PATH.instanceMatrix.needsUpdate=true;PM.on=1;return mz}
+const PN=140,PATH=new THREE.InstancedMesh(new THREE.SphereGeometry(.02,8,6),new THREE.MeshBasicMaterial({color:0xffe14a,transparent:true,opacity:.5,depthWrite:false,depthTest:false}),PN),pd=new THREE.Object3D();PATH.frustumCulled=false;PATH.renderOrder=8;PATH.count=0;sc.add(PATH);
+function mark(src,nb){predP(src,nb);const mz=PM.z<1.4?cl(PM.z-.08,.12,RHOME):RHOME,q={...src};let n=0;for(let k=0;k<600&&q.z<mz-.15&&q.vz>0&&q.y>BR;k++){if(k%2==0&&n<PN){pd.position.set(q.x,q.y,q.z);pd.updateMatrix();PATH.setMatrixAt(n++,pd.matrix)}step(q,H,1)}if(q.z>=mz-.15){PM.x=q.x;PM.y=q.y;PM.z=q.z}PATH.count=n;PATH.instanceMatrix.needsUpdate=true;PM.on=1;return mz}
 /* 相手が打つ前の予測: 自分の球が相手に届く位置を読み、決めておいた返球をそこから打つ */
 function preview(){const s={...B};let hz=C.hz,nb=Math.max(0,(serving?2:1)-bs.length),ok=0;for(let k=0;k<600&&(s.z>hz||!ok);k++){const px=s.x,py=s.y,pz=s.z,v0=s.vy;step(s,H,1);if(s.vz>0||s.y<.2)return;if(v0<0&&s.vy>0){if(nb--<=0){if(!ok)return;s.x=px;s.y=py;s.z=pz;break}if(s.z<0&&s.y>TY)ok=1}}
  if(!ok)return;const p=cpp(M.L),st=Math.hypot(C.e.x,C.e.y)*p.fm>.12+.1*(1-Math.min(M.L,1))||s.y<TY+.05;const ty=cpuShot(s,st);C.next=cpuForm(C.kind,s.wy);if(s.vz>0)mark(s,1)}
