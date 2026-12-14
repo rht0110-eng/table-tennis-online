@@ -325,6 +325,7 @@ let M,ph='idle',run=0,paused=0,acc=0,ps=0,cs=0,srv=1,s0=1,hitBy=0,bs=[],serving=
 /* 球の物理(実球: 半径2cm・2.7g)。空気抵抗 Cd≈0.45、回転の揚力 CL≈0.6×回転比(上限0.45)、台の反発0.9・摩擦0.25 */
 const RR=.02,KA=.279,SPIN=3,KMH=8; /* 表示用: ゲーム内速度(m/s)×8 = km/h */
 function step(b,dt,m){
+ b.pz=b.z; // ネット判定用に、毎フレームの直前位置を必ず保存する
  const px=b.x,pz=b.z,py=b.y,v=Math.hypot(b.vx,b.vy,b.vz),om=Math.hypot(b.wx,b.wy,b.wz),k=.12*v,W=om>1?KA*Math.min(.6*om*RR/Math.max(v,.1),b.mc?1.2:.45)*v/om:0,fade=1-.12*dt;
  const ax=-k*b.vx+W*(b.wy*b.vz-b.wz*b.vy),ay=-G-k*b.vy+W*(b.wz*b.vx-b.wx*b.vz),az=-k*b.vz+W*(b.wx*b.vy-b.wy*b.vx);
  b.vx+=ax*dt;b.vy+=ay*dt;b.vz+=az*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.wx*=fade;b.wy*=fade;b.wz*=fade;if(!m)return;
