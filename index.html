@@ -610,7 +610,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
  unbury(PR);unbury(CR);
  if(RP.on)replayPose();else if(run&&!paused&&(ph=='rally'||ph=='point')&&M){RT+=dt;REC.push({t:RT,b:[B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz],p:[PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z],c:[CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z]});while(REC.length&&REC[0].t<RT-7)REC.shift()}
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.m.scale.setScalar(1+f.t*14);f.m.material.opacity=1-f.t/.4;if(f.t>.4){sc.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();FX.splice(i,1)}}
- let fpv=0;const pt=ph=='point'&&M;pt?(v1.set(lw*1.8,1.3,1.8),v2.set(0,.85,-.2)):(S.ob?(v1.set(2.1+B.x*.15,1.95,3.1),v2.set(-.1+B.x*.1,.8,-.1)):(v1.set(B.x*.25,1.65,3.35),v2.set(B.x*.12,.8,-.3)));if(run&&!paused&&!pt&&((ph=='serve'&&srv==1)||(svCam&&ph=='rally'&&serving&&B.z>.1))){fpv=1;   // サーブは一人称: 目の高さから、球を目で追う
+ let fpv=0;const pt=ph=='point'&&M;pt?(v1.set(lw*1.8,1.3,1.8),v2.set(0,.85,-.2)):(S.ob?(v1.set(2.1+B.x*.15,1.95,3.1),v2.set(-.1+B.x*.1,.8,-.1)):(v1.set(B.x*.25,1.65,3.35),v2.set(B.x*.12,.8,-.3)));if(run&&M?.mode==='online'&&onlineRole==='guest'){fpv=1;v1.set(-FPE[0],FPE[1],-FPE[2]);v2.set(-B.x*.85,B.y*.9,-B.z)}else if(run&&!paused&&!pt&&((ph=='serve'&&srv==1)||(svCam&&ph=='rally'&&serving&&B.z>.1))){fpv=1;   // サーブは一人称: 目の高さから、球を目で追う
    v1.set(FPE[0]+Math.sin(t/700)*.005,FPE[1]+Math.sin(t/950)*.004,FPE[2]);
    if(ph=='serve'&&!tossing)v2.set(-.12,.85,.7);                       // 構え: 台を少し見下ろす
    else if(ph=='serve'){const f=.55;v2.set(-.12+(B.x+.12)*f,.85+(B.y-.85)*f,.7+(B.z-.7)*f)}   // トス: 球の上昇で顔が上がり、落ちると下がる
@@ -647,7 +647,7 @@ let onlinePublishAccum = 0;
 let onlineEnded = false;
 let onlineLastGuestPhase = '';
 let onlineServerURL = localStorage.getItem(ONLINE_URL_KEY) || 'https://table-tennis-online-server-xk6j.onrender.com';
-const onlineFarPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 1.55);
+const onlineFarPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1.55);
 
 function onlineEsc(v) { return escH(v); }
 function onlineSetStatus(message) { onlineLastStatus = message || ''; const e = $('onlineStatus'); if (e) e.textContent = onlineLastStatus; }
@@ -719,7 +719,7 @@ function onlineBeginMatch(data) {
   const opponent = onlineRole === 'host' ? guest : host;
   start0({ mode: 'online', L: .65, df: -1, bo: 1, opp: { name: opponent, flag: '🌐', col: '#42a5f5', rank: 0 }, th: TH[S.bg % TH.length] });
   $('pz').style.display = 'none';
-  if (onlineRole === 'guest') onlineSetStatus('対戦相手に接続しました。相手の視点を共有してプレイします。');
+  if (onlineRole === 'guest') onlineSetStatus('対戦相手に接続しました。自分側の視点でプレイします。');
   else onlineSetStatus('対戦開始！相手のラケット入力を待っています。');
   if (onlineRole === 'host') onlinePublishState(true);
 }
@@ -765,9 +765,9 @@ function onlineGuestFrame(dt) {
   ray.setFromCamera(ptr, cam);
   const hit = ray.ray.intersectPlane(onlineFarPlane, v3);
   if (hit) {
-    const x = cl(v3.x, -1.5, 1.5), y = cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
+    const x = cl(-v3.x, -1.5, 1.5), y = cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
     const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
-    onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
+    onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: -aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
     C.x = x; C.y = y; C.vx = vx; C.vy = vy;
     onlinePrev = { x, y, at: now };
   }
