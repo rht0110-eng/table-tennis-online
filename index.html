@@ -566,6 +566,12 @@ function setg(){const tg=(l,v,f)=>`<button class=li style="grid-template-columns
  <div class=foot>${btn('データ初期化','if(S.reset!==1){S.reset=1;this.textContent=\'もう一度押すと初期化\'}else{localStorage.removeItem(\'ttwt3\');location.reload()}','s')}</div>`)}
 $('pz').onclick=()=>{if(!run||ph=='over')return;paused=1;ui('<h2 class=title>PAUSE</h2>'+btn('再開','paused=0;ui()','go')+btn('試合をやめる','quit()','g'),'end')};
 /* ---------- input ---------- */
+// キーボード操作: 矢印キーでラケットを左右・上下に移動。Spaceで自分のサーブを操作。
+const paddleKeys={ArrowLeft:0,ArrowRight:0,ArrowUp:0,ArrowDown:0};
+addEventListener('keydown',e=>{if(e.code in paddleKeys){paddleKeys[e.code]=1;e.preventDefault()}if(e.code==='Space'&&run&&!paused&&ph==='serve'&&srv===1&&!e.repeat){e.preventDefault();if(!tossing)toss();else svHit(null)}});
+addEventListener('keyup',e=>{if(e.code in paddleKeys){paddleKeys[e.code]=0;e.preventDefault()}});
+addEventListener('blur',()=>{for(const k in paddleKeys)paddleKeys[k]=0});
+const keyboardPaddleActive=()=>Object.values(paddleKeys).some(Boolean);
 addEventListener('contextmenu',e=>e.preventDefault());
 function mv(e){if(e.target&&e.target.id=='dz')return;ptr.x=e.clientX/innerWidth*2-1;ptr.y=-(e.clientY/innerHeight*2-1)+(e.pointerType=='touch'?.12:0)}
 addEventListener('pointermove',mv,{passive:true});
@@ -577,7 +583,8 @@ function upd(dt){PS.t+=dt;CS.t+=dt;for(let i=Q.length-1;i>=0;i--){Q[i].t-=dt;if(
  ray.setFromCamera(ptr,cam);pl2.constant=-RYm;
  {/* 左右と高さはカーソルの位置そのまま（ボールには寄らない） */
   const o=ray.ray.origin,dr=ray.ray.direction,n=(rz-.15-o.z)/dr.z,tx=cl(o.x+dr.x*n,-1.5,1.5),ty=cl(o.y+dr.y*n,.4,1.7),tz=ray.ray.intersectPlane(pl2,v3)?cl(v3.z,.1,1.75):.45;
-  if(P.jump){P.bx=tx;P.bz=tz;P.by=ty;P.vx=P.vy=0;P.jump=0}
+  if(keyboardPaddleActive()){const ox=P.bx,oy=P.by;const speed=1.65;P.bx=cl(P.bx+(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*speed*dt,-1.35,1.35);P.by=cl(P.by+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*speed*dt,.45,1.65);P.vx=(P.bx-ox)/Math.max(dt,.001);P.vy=(P.by-oy)/Math.max(dt,.001)}
+  else if(P.jump){P.bx=tx;P.bz=tz;P.by=ty;P.vx=P.vy=0;P.jump=0}
   else{const k=1-Math.exp(-dt*14),ox=P.bx,oz=P.bz,oy=P.by;P.bx+=(tx-P.bx)*k;P.bz+=(tz-P.bz)*k;P.by+=(ty-P.by)*k;const a=1-Math.exp(-dt*16);P.vx+=(cl((P.bx-ox)/dt,-18,18)-P.vx)*a;P.vy+=(cl(-(P.bz-oz)/dt+(P.by-oy)/dt*.5,-18,18)-P.vy)*a}}
  {P.x=P.bx;P.y=P.by;let hz=RHOME;PATH.count=0;if(ph=='rally'){if(hitBy==-1&&B.vz>0){const mz=mark(B,Math.max(0,(serving?2:1)-bs.length));if(B.z>-.1)hz=mz}else if(hitBy==1&&B.vz<0)preview()}else if(C.sa)mark({x:B.x,y:1.3,z:B.z,vx:C.sv.vx,vy:C.sv.vy,vz:C.sv.vz,wx:C.sv.wx,wy:C.sv.wy,wz:0},2);P.rd+=(hz-P.rd)*(1-Math.exp(-dt*(hz<P.rd?14:8)));rz=P.rd+cl((P.bz-1.2)*.15,-.08,.08)}
  const onlineHumanOpponent=M?.mode==='online'&&onlineRole==='host';
@@ -772,8 +779,8 @@ function onlineGuestFrame(dt) {
   const old = onlinePrev, now = performance.now();
   ray.setFromCamera(ptr, cam);
   const hit = ray.ray.intersectPlane(onlineFarPlane, v3);
-  if (hit) {
-    const x = cl(-v3.x, -1.5, 1.5), y = cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
+  if (hit || keyboardPaddleActive()) {
+    const x = keyboardPaddleActive()?cl(onlineRemote.x-(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(-v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
     const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
     onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: -aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
     C.x = x; C.y = y; C.vx = vx; C.vy = vy;
