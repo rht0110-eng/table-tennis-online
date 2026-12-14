@@ -428,7 +428,7 @@ function playerHit(){const dx=B.x-P.x,dy=B.y-P.y,vx=P.vx,vy=P.vy,s=Math.hypot(vx
  if(aim())o.tx=aim()*.55+dx*.5;
  if(off>.17){o.tx+=rnd(-.25,.25);o.D+=rnd(-.3,.3)}
  swing(PS,o.sw||ty,(o.sw||ty)=='side'||o.sw=='chiquita'?(o.wy>0?-1:1):1);if(o.nm){const C2={smash:'#ff5252',drive:'#ffd740',cut:'#80d8ff',lob:'#b9f6ca',side:'#ea80fc',n:'#fff'},nm=o.nm,cc=C2[ty]||'#fff';setTimeout(()=>pop(nm,cc),30)}shoot(B,1,o);B.mido=(rb.mido&&o.wx<-60&&ty!='lob')?1:0;if(sweet&&s>3){B.vx*=1.04;B.vz*=1.06}
- hs=Math.min(.085,(ty=='smash'?.07:.02)+s*.004)*(sweet?1.4:1);
+ hs=0;
  afterHit(1,ty,s);if(sweet&&s>6&&ty!='smash')shk=Math.max(shk,.04);if(ty=='n'){if(off>.2)pop('CLOSE!','#fff');else if(off<.05&&s>3)pop('NICE SHOT!','#fff')}}
 const STY=[['⚖バランス型',''],['🔪カット主戦','下回転でねばる'],['💥強打型','高い球は叩いてくる'],['🌀ドライブ型','強い上回転で攻める'],['🎭サーブ名人','いろいろなサーブを出す'],['🌪カーブ使い','左右に曲げてくる']];
 /* 相手の打法: [表示名, 演出の種類, 打球(u=乱数で幅をつける)] wx:+上回転/-下回転  wy:横回転  D:ネットからの深さ */
@@ -596,7 +596,7 @@ function upd(dt){PS.t+=dt;CS.t+=dt;for(let i=Q.length-1;i>=0;i--){Q[i].t-=dt;if(
   C.x=C.x0+(B.x-C.x0)*e(u/.5);C.y=u<.45?C.y0+(1.08-C.y0)*e(u/.45):1.08+.22*(u-.45)/.55;C.bk=1-e((u-.55)/.45);if(u>=1)cpuServeHit()}
  if(ph=='serve'&&srv==1){if(!tossing){B.x=TOSSX;B.y=1.1;B.z=1.5;B.vx=B.vy=B.vz=0}else{acc+=dt*TS;while(acc>=H&&tossing){step(B,H,0);acc-=H;au+=H;if((SA.tap&&au>=EARLY)||au>=LAST){serveHit();break}}}}
  if(SA.on){if(ph!='serve')au+=dt*TS;saPose();if(SA.hit!=null&&au>SA.hit+.35){SA.on=0;P.jump=1}}
- if(hs>0)hs-=dt;else if(ph=='rally'||ph=='point'){acc+=dt*TS;while(acc>=H){step(B,H,2);hits();acc-=H}}}
+ if(ph=='rally'||ph=='point'){acc+=dt*TS;while(acc>=H){step(B,H,2);hits();acc-=H}}}
 let last=performance.now();
 /* ラケットが台にめり込まないよう、台の上にいる間は高さを持ち上げる(見た目のみ) */
 const lift=(x,y,z)=>Math.abs(z)<1.5&&Math.abs(x)<.88?Math.max(y,TY+.14):y;
@@ -820,7 +820,7 @@ function onlineRemoteHit() {
   const sweet=off<.05;o.wx+=cl(dy,-.15,.15)*320;o.wy=(o.wy||0)+cl(dx,-.15,.15)*-130;o.vm*=1-Math.min(off,.2)*1.6;
   if(q.aim)o.tx=q.aim*.55+dx*.5;if(off>.17){o.tx+=rnd(-.25,.25);o.D+=rnd(-.3,.3);}
   swing(CS,ty,1);shoot(B,-1,o);B.mido=0;B.mc=0;
-  afterHit(-1,ty,speed);hs=Math.min(.085,(ty==='smash'?.07:.02)+speed*.004)*(sweet?1.4:1);
+  afterHit(-1,ty,speed);hs=0;
   if(ty==='n'&&off<.05&&speed>3)pop('NICE SHOT!','#b9f6ca');
 }
 
