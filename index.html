@@ -189,8 +189,36 @@ function setLanguage(k){S.lang=['ja','en','zh-CN','ko'].includes(k)?k:'ja';docum
 const CT=[['🇯🇵','日本'],['🇺🇸','アメリカ'],['🇨🇳','中国'],['🇰🇷','韓国'],['🇩🇪','ドイツ'],['🇫🇷','フランス'],['🇧🇷','ブラジル'],['🇬🇧','イギリス'],['🇸🇪','スウェーデン'],['🇮🇳','インド'],['🇦🇺','オーストラリア'],['🇪🇬','エジプト']];
 const TN=['東京','ロンドン','ニューヨーク','リオ','シドニー','カイロ'],TP=[[.17,.28],[.5,.28],[.83,.28],[.17,.72],[.5,.72],[.83,.72]];
 const TH=[{fl:0xa82232,ac:'#2636a8'},{fl:0xb32448,ac:'#3a2a9c'},{fl:0xc23030,ac:'#17489c'},{fl:0x0f7a63,ac:'#5a2a9c'},{fl:0x1f4fa8,ac:'#a02048'},{fl:0xb8551f,ac:'#202a7a'}];
-const NM=['Kai','Mia','Leo','Yuna','Ivan','Sara','Zed','Lena','Omar','Nina','Hugo','Ayla'];
-const opp=i=>({name:NM[(i*5)%12],flag:CT[(i*7+3)%12][0],col:'hsl('+(i*47%360)+',80%,55%)',rank:Math.max(1,60-i),L:.08+.87*i/35});
+// Tournament opponents: fictional names, with nationalities following ITTF Week 51 (14 Dec 2026)
+// Rank slots shown by the six events run from world No.60 down to No.25.
+const TOUR_MEN=[
+ ['🇺🇸','Ethan Caldwell'],['🇸🇪','Albin Norberg'],['🇭🇷','Matej Kresic'],['🇸🇪','Oskar Lindgren'],
+ ['🇪🇬','Karim Elmasry'],['🇹🇼','Hsu Ming-hao'],['🇰🇷','김태윤'],['🇹🇼','Lin Cheng-hao'],
+ ['🇯🇵','三浦蒼真'],['🇨🇳','赵景航'],['🇫🇷','Mathis Delorme'],['🇰🇷','이준서'],
+ ['🇩🇪','Jonas Feldmann'],['🇩🇪','Lukas Hartwig'],['🇵🇹','Duarte Figueiral'],['🇰🇷','최민규'],
+ ['🇨🇳','陈昊宁'],['🇨🇳','黄子谦'],['🇭🇰','周梓朗'],['🇨🇿','Matěj Novotný'],
+ ['🇮🇳','Aarav Kulkarni'],['🇦🇺','Noah Whitaker'],['🇮🇳','Ritvik Banerjee'],['🇯🇵','小野寺蓮'],
+ ['🇩🇪','Felix Brandt'],['🇯🇵','西村陽向'],['🇸🇪','Viktor Hallberg'],['🇩🇰','Mikkel Søndergaard'],
+ ['🇦🇺','Lachlan Reeves'],['🇧🇪','Milan Vermeulen'],['🇭🇺','Bence Farkas'],['🇪🇬','Yassin Nabil'],
+ ['🇧🇷','Caio Moreira'],['🇨🇳','王嘉佑'],['🇬🇧','Oliver Bennett'],['🇰🇿','Dias Saparov']
+];
+const TOUR_WOMEN=[
+ ['🇷🇺','Alina Volkova'],['🇯🇵','藤原結衣'],['🇩🇪','Mia Schneider'],['🇯🇵','小松美桜'],
+ ['🇩🇪','Leonie Fischer'],['🇧🇷','Isabela Nogueira'],['🇪🇬','Nour El-Hadi'],['🇺🇸','Grace Mitchell'],
+ ['🇹🇼','Lin Yu-ting'],['🇰🇷','김서윤'],['🇯🇵','松井紗良'],['🇫🇷','Camille Moreau'],
+ ['🇹🇼','Wang Xin-yi'],['🇫🇷','Élise Bernard'],['🏴','Carys Morgan'],['🇵🇱','Zofia Kowalska'],
+ ['🇦🇺','Chloe Bennett'],['🇺🇦','Olena Kovalenko'],['🇷🇴','Ioana Popescu'],['🇨🇦','Emily Tremblay'],
+ ['🇨🇳','林若曦'],['🇹🇼','Chen Pei-xuan'],['🇹🇼','Huang Yi-jun'],['🇨🇳','周可欣'],
+ ['🇭🇰','梁芷晴'],['🇹🇭','Pimchanok Rattan'],['🇦🇹','Lena Gruber'],['🇹🇼','Wu Jia-yi'],
+ ['🇺🇸','Ava Thompson'],['🇹🇼','Liu Xin-ru'],['🇭🇰','陳詠欣'],['🇯🇵','石田莉子'],
+ ['🇯🇵','山口心春'],['🇪🇸','Lucía Navarro'],['🇷🇴','Elena Ionescu'],['🇩🇪','Clara Hoffmann']
+];
+const opp=i=>{
+ const rank=Math.max(25,60-i);
+ const roster=S.gender==='women'?TOUR_WOMEN:TOUR_MEN;
+ const entry=roster[rank-25]||roster[0];
+ return {name:entry[1],flag:entry[0],col:'hsl('+(i*47%360)+',80%,55%)',rank,L:.08+.87*i/35};
+};
 /* ---------- three ---------- */
 const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;document.body.prepend(R.domElement);
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.05,60);let base=52;
