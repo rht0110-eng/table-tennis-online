@@ -609,7 +609,7 @@ let last=performance.now();
 const lift=(x,y,z)=>Math.abs(z)<1.5&&Math.abs(x)<.88?Math.max(y,TY+.14):y;
 /* 傾きや柄まで含めた一番下が台より上になるように持ち上げる */
 const BOX=new THREE.Box3();function unbury(r){r.updateMatrixWorld(true);BOX.setFromObject(r);if(BOX.min.y<TY+.01&&BOX.max.z>-1.38&&BOX.min.z<1.38&&BOX.max.x>-.77&&BOX.min.x<.77)r.position.y+=TY+.01-BOX.min.y}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05)||.016;last=t;if(run&&!paused&&!RP.on){upd(dt);if(M?.mode==='online'&&onlineRole==='guest'){onlineGuestRender();onlineGuestTrajectory();}}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05)||.016;last=t;if(run&&!paused&&!RP.on){upd(dt);if(M?.mode==='online'&&(onlineRole==='guest'||onlineRole==='host')){onlineGuestRender();onlineGuestTrajectory();}}
  if(RP.on)replayTick(dt);bm.visible=run>0;bm.position.set(B.x,B.y,B.z);bm.rotation.x+=B.wx*dt*.15;bm.rotation.y+=B.wy*dt*.15;
  const a=TL.geometry.attributes.position.array;for(let i=47;i>=3;i--)a[i]=a[i-3];a[0]=B.x;a[1]=B.y;a[2]=B.z;TL.geometry.attributes.position.needsUpdate=true;TL.material.color.set(tcol);TL.visible=run>0;
  {const v=Math.hypot(B.vx,B.vy,B.vz),on=Math.abs(B.x)<.7625&&Math.abs(B.z)<1.37&&B.y>TY-.05,sy=on?TY+.004:.004,h=Math.max(0,B.y-sy);bsh.visible=run>0;bsh.position.set(B.x,sy,B.z);bsh.scale.setScalar(1+h*.45);bsh.material.opacity=.45*cl(1-h/1.7,0,1);
@@ -623,6 +623,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
  {const z=C.sa?B.z:cz,f=follow(CS),w=cpuWind(),v=f.map((x,i)=>x+w[i]),x=C.x-v[0]*1.6,zz=z-v[2]*1.6,y=C.y+v[1]*1.6;CR.position.set(x,lift(x,y,zz),zz);
  CR.rotation.set(cl(-C.vy*.03,-.4,.4)-v[3]*1.2,Math.PI,cl(C.vx*.03,-.4,.4)+v[4]*1.2);if(M?.mode==='online'&&(onlineRole==='guest'||onlineRole==='host')){const q=onlineRole==='guest'?{aim:aim(),tilt:-tilt()}:onlineRemote;CR.rotation.y=Math.PI+(q.aim||0)*.7;CR.rotation.x-= (q.tilt||0)*.5}}
  if(M?.mode==='online'&&onlineRole==='guest'&&onlineHostRacketPose){const r=onlineHostRacketPose;PR.position.set(r[0],r[1],r[2]);PR.rotation.set(r[3],r[4],r[5]);}
+ if(M?.mode==='online'&&onlineRole==='host'&&onlineGuestRacketPose){const r=onlineGuestRacketPose;CR.position.set(r[0],r[1],r[2]);CR.rotation.set(r[3],r[4],r[5]);}
  unbury(PR);unbury(CR);
  if(RP.on)replayPose();else if(run&&!paused&&(ph=='rally'||ph=='point')&&M){RT+=dt;REC.push({t:RT,b:[B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz],p:[PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z],c:[CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z]});while(REC.length&&REC[0].t<RT-7)REC.shift()}
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.m.scale.setScalar(1+f.t*14);f.m.material.opacity=1-f.t/.4;if(f.t>.4){sc.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();FX.splice(i,1)}}
@@ -663,6 +664,9 @@ let onlinePublishAccum = 0;
 let onlineGuestSnapshots = [];
 let onlineHostRacketSnapshots = [];
 let onlineHostRacketPose = null;
+let onlineGuestRacketSnapshots = [];
+let onlineGuestRacketPose = null;
+let onlineLocalInput = {x:0,y:1,vx:0,vy:0,aim:0,tilt:0,rb:0,sentAt:0};
 let onlineEnded = false;
 let onlineLastGuestPhase = '';
 let onlineServerURL = localStorage.getItem(ONLINE_URL_KEY) || 'https://table-tennis-online-server-xk6j.onrender.com';
@@ -717,7 +721,7 @@ function onlineEnsureConnected(action, payload) {
   onlineSocket.on('quick_match_found', data => { onlineRoomCode = data.code; onlineSetStatus('対戦相手が見つかりました。'); });
   onlineSocket.on('match_start', data => onlineBeginMatch(data));
   onlineSocket.on('remote_paddle', input => { if (onlineRole !== 'host') return; onlineRemote = { ...onlineRemote, ...input, sentAt: Date.now() }; });
-  onlineSocket.on('game_state', state => { if (onlineRole === 'guest') onlineApplyState(state); });
+  onlineSocket.on('game_state', state => onlineApplyState(state));
   onlineSocket.on('remote_serve', data => { if (onlineRole === 'host') onlineAcceptRemoteServe(data); });
   onlineSocket.on('room_closed', () => { onlineRole = null; onlineRoomCode = ''; onlineRoomData = null; onlineSetStatus('ルーム作成者が退出したため、ルームは閉じられました。'); onlineLobby(); });
   onlineSocket.on('opponent_left', () => { if (M?.mode === 'online' && run) { paused = 1; ui('<h2 class=title>相手が退出しました</h2><div class=pn style=padding:16px>対戦相手との接続が切れました。</div>'+btn('ホームへ戻る','onlineExit()','go'),'end'); } else { onlineSetStatus('相手が退出しました。'); onlineRoomData = null; onlineLobby(); } });
@@ -732,7 +736,8 @@ function onlineBeginMatch(data) {
   const players = data.players || [];
   const host = players.find(p => p.role === 'host')?.name || 'Player 1';
   const guest = players.find(p => p.role === 'guest')?.name || 'Player 2';
-  onlineEnded = false; onlineLastGuestPhase = ''; onlineGuestSnapshots = []; onlineHostRacketSnapshots = []; onlineHostRacketPose = null;
+  onlineEnded=false;onlineLastGuestPhase='';onlineGuestSnapshots=[];onlineHostRacketSnapshots=[];onlineHostRacketPose=null;onlineGuestRacketSnapshots=[];onlineGuestRacketPose=null;
+  onlineLocalInput={x:0,y:1,vx:0,vy:0,aim:0,tilt:0,rb:S.rb||0,sentAt:Date.now()};onlineInputPrev={x:0,y:1,at:performance.now()};onlineInputSendAccum=0;
   onlineRemote = { x: 0, y: 1, vx: 0, vy: 0, aim: 0, tilt: 0, rb: 0, sentAt: Date.now() };
   onlinePrev = { x: 0, y: 1, at: performance.now() };
   const opponent = onlineRole === 'host' ? guest : host;
@@ -757,7 +762,7 @@ function onlinePublishState(force = false) {
   onlineSocket.emit('game_state', state);
 }
 function onlineGuestRender() {
-  if (onlineRole !== 'guest' || !onlineGuestSnapshots.length) return;
+  if (!['host','guest'].includes(onlineRole) || !onlineGuestSnapshots.length) return;
   const target = performance.now() - 50;
   while (onlineGuestSnapshots.length > 2 && onlineGuestSnapshots[1].at <= target) onlineGuestSnapshots.shift();
   while (onlineHostRacketSnapshots.length > 2 && onlineHostRacketSnapshots[1].at <= target) onlineHostRacketSnapshots.shift();
@@ -785,45 +790,43 @@ function onlineGuestRender() {
     B.wx = a.b[6]; B.wy = a.b[7]; B.wz = a.b[8];
   }
   B.pz = B.z;
-  if (onlineHostRacketSnapshots.length) {
-    const ra = onlineHostRacketSnapshots[0], rb = onlineHostRacketSnapshots[1];
-    if (rb && target >= ra.at) {
-      const u = cl((target - ra.at) / Math.max(1, rb.at - ra.at), 0, 1);
-      onlineHostRacketPose = ra.pose.map((v, i) => v + (rb.pose[i] - v) * u);
-    } else onlineHostRacketPose = ra.pose.slice();
-  }
+  const interpPose = list => {
+    if (!list.length) return null;
+    const ra=list[0], rb=list[1];
+    if (rb && target>=ra.at) { const u=cl((target-ra.at)/Math.max(1,rb.at-ra.at),0,1); return ra.pose.map((v,i)=>v+(rb.pose[i]-v)*u); }
+    return ra.pose.slice();
+  };
+  onlineHostRacketPose=interpPose(onlineHostRacketSnapshots);
+  onlineGuestRacketPose=interpPose(onlineGuestRacketSnapshots);
 }
 function onlineGuestTrajectory() {
-  PM.on = 0;
-  PATH.count = 0;
-  if (ph !== 'rally' || hitBy !== 1 || B.vz >= 0) return;
-  // Reflect the incoming ball into the normal near-side coordinate system,
-  // run the same trajectory predictor, then reflect its guide back to the guest side.
-  const mirrored = { ...B, z: -B.z, vz: -B.vz, wx: -B.wx, wy: -B.wy, wz: B.wz, pz: -B.z };
-  mark(mirrored, Math.max(0, (serving ? 2 : 1) - bs.length));
-  const matrix = new THREE.Matrix4();
-  for (let i = 0; i < PATH.count; i++) {
-    PATH.getMatrixAt(i, matrix);
-    matrix.elements[14] *= -1;
-    PATH.setMatrixAt(i, matrix);
-  }
-  PATH.instanceMatrix.needsUpdate = true;
-  PM.z *= -1;
+  PM.on=0; PATH.count=0;
+  if(ph!=='rally')return;
+  if(onlineRole==='host'&&hitBy===-1&&B.vz>0){mark(B,Math.max(0,(serving?2:1)-bs.length));return;}
+  if(onlineRole!=='guest'||hitBy!==1||B.vz>=0)return;
+  const mirrored={...B,z:-B.z,vz:-B.vz,wx:-B.wx,wy:-B.wy,wz:B.wz,pz:-B.z};
+  mark(mirrored,Math.max(0,(serving?2:1)-bs.length));
+  const matrix=new THREE.Matrix4();
+  for(let i=0;i<PATH.count;i++){PATH.getMatrixAt(i,matrix);matrix.elements[14]*=-1;PATH.setMatrixAt(i,matrix);}
+  PATH.instanceMatrix.needsUpdate=true;PM.z*=-1;
 }
 function onlineApplyState(state) {
-  if (!state || M?.mode !== 'online' || onlineRole !== 'guest') return;
-  if (Array.isArray(state.b) && state.b.length >= 9) { onlineGuestSnapshots.push({ at: performance.now(), b: state.b.slice(0,9) }); if (onlineGuestSnapshots.length > 8) onlineGuestSnapshots.shift(); }
-  if (Array.isArray(state.p) && state.p.length >= 7) [P.x,P.y,P.vx,P.vy,P.bx,P.by,P.bz] = state.p;
-  if (Array.isArray(state.score) && state.score.length >= 8) [ps,cs,setP,setC,setNo,srv,rally,mxr] = state.score;
-  if (Number.isFinite(state.bounces)) bs.length = cl(Math.round(state.bounces), 0, 2);
-  if (state.phase) ph = state.phase;
+  if(!state||M?.mode!=='online'||!['host','guest'].includes(onlineRole))return;
+  if(Array.isArray(state.b)&&state.b.length>=9){onlineGuestSnapshots.push({at:performance.now(),b:state.b.slice(0,9)});if(onlineGuestSnapshots.length>10)onlineGuestSnapshots.shift();}
+  if(onlineRole==='host'&&Array.isArray(state.c)&&state.c.length>=4)[C.x,C.y,C.vx,C.vy]=state.c;
+  if(onlineRole==='guest'&&Array.isArray(state.p)&&state.p.length>=7)[P.x,P.y,P.vx,P.vy,P.bx,P.by,P.bz]=state.p;
+  if(Array.isArray(state.score)&&state.score.length>=8)[ps,cs,setP,setC,setNo,srv,rally,mxr]=state.score;
+  if(Number.isFinite(state.bounces))bs.length=cl(Math.round(state.bounces),0,2);
+  if(state.phase)ph=state.phase;
   if (state.serving != null) serving = state.serving;
   if (state.hitBy != null) hitBy = state.hitBy;
-  if (Array.isArray(state.racket) && state.racket.length >= 12) {
-    // The host racket is the guest's opponent. Keep timestamped poses for smooth rendering.
-    onlineHostRacketSnapshots.push({ at: performance.now(), pose: state.racket.slice(0, 6) });
-    if (onlineHostRacketSnapshots.length > 10) onlineHostRacketSnapshots.shift();
+  if(Array.isArray(state.racket)&&state.racket.length>=12){
+    onlineHostRacketSnapshots.push({at:performance.now(),pose:state.racket.slice(0,6)});
+    onlineGuestRacketSnapshots.push({at:performance.now(),pose:state.racket.slice(6,12)});
+    if(onlineHostRacketSnapshots.length>10)onlineHostRacketSnapshots.shift();
+    if(onlineGuestRacketSnapshots.length>10)onlineGuestRacketSnapshots.shift();
   }
+  if(state.inputs){const remote=onlineRole==='host'?state.inputs.guest:state.inputs.host;if(remote)onlineRemote={...onlineRemote,...remote,sentAt:Date.now()};}
   if (state.phase !== onlineLastGuestPhase) { hud(); onlineLastGuestPhase = state.phase; }
   if (state.phase === 'over' && !onlineEnded) onlineGuestEnd();
 }
@@ -927,11 +930,9 @@ nextServe = function() {
 };
 
 const onlineOriginalSvRender = svRender;
-svRender = function() {
-  if (M?.mode === 'online' && onlineRole === 'guest' && ph === 'serve' && srv === -1) {
-    $('svp').innerHTML = SVT.map((t,i)=>`<button class="b s" onclick="onlineGuestServe(${i})">${trText(t.n)}</button>`).join('');
-    return;
-  }
+svRender=function(){
+  if(M?.mode==='online'&&ph==='serve'&&srv===(onlineRole==='host'?1:-1)){$('svp').innerHTML=SVT.map((t,i)=>'<button class="b s" onclick="onlineSendServe('+i+')">'+trText(t.n)+'</button>').join('');return;}
+  if(M?.mode==='online'){$('svp').innerHTML='';return;}
   onlineOriginalSvRender();
 };
 
@@ -947,17 +948,8 @@ hud = function() {
   boardDraw(); svRender();
 };
 
-const onlineOriginalUpd = upd;
-upd = function(dt) {
-  if (M?.mode === 'online' && onlineRole === 'guest') { PS.t += dt; CS.t += dt; onlineGuestFrame(dt); return; }
-  onlineOriginalUpd(dt);
-  if (M?.mode === 'online' && onlineRole === 'host') {
-    // The remote player's paddle is controlled by input relayed from the guest.
-    C.x = onlineRemote.x; C.y = onlineRemote.y; C.vx = onlineRemote.vx; C.vy = onlineRemote.vy;
-    onlinePublishAccum += dt;
-    if (onlinePublishAccum >= 1 / 60) { onlinePublishAccum = 0; onlinePublishState(); }
-  }
-};
+const onlineOriginalUpd=upd;
+upd=function(dt){if(M?.mode==='online'){PS.t+=dt;CS.t+=dt;onlineClientFrame(dt);return;}onlineOriginalUpd(dt);};
 
 // A guest's remote serve buttons are rendered by svRender; keep their bar visible on the far side turn.
 const onlineOriginalStart0 = start0;
@@ -990,6 +982,60 @@ endM = function() {
   ui(`<h1 class="${win?'':'lose'}">${win?'WIN!':'LOSE'}</h1><div class="pn" style="padding:16px;text-align:center"><div class="big">${ps} - ${cs}</div><div>オンライン対戦終了</div><small>オンラインの勝敗をローカル戦績に記録しました。レート・公式ランキングはまだ未実装です。</small></div><div class="row" style="justify-content:center">${btn('ホームへ戻る','quit()','go')}</div>`, 'end');
   onlinePublishState(true);
 };
+
+
+/* Server-authoritative online client controls */
+const onlineNearPlane=new THREE.Plane(new THREE.Vector3(0,0,1),-1.55);
+let onlineInputPrev={x:0,y:1,at:0},onlineInputSendAccum=0;
+function onlineClientFrame(dt){
+ if(!onlineSocket?.connected||!run||!['host','guest'].includes(onlineRole))return;
+ const now=performance.now(),host=onlineRole==='host',paddle=host?P:C,plane=host?onlineNearPlane:onlineFarPlane;
+ ray.setFromCamera(ptr,cam);const hit=ray.ray.intersectPlane(plane,v3);
+ let x=Number.isFinite(paddle.x)?paddle.x:0,y=Number.isFinite(paddle.y)?paddle.y:1;
+ if(keyboardPaddleActive()){
+  x=cl(x+(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt*(host?1:-1),-1.5,1.5);
+  y=cl(y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7);
+ }else if(hit){
+  const k=1-Math.exp(-dt*18);x=cl(x+(cl(v3.x,-1.5,1.5)-x)*k,-1.5,1.5);y=cl(y+(cl(v3.y,.4,1.7)-y)*k,.4,1.7);
+ }
+ const elapsed=Math.max(.008,(now-onlineInputPrev.at)/1000),vx=cl((x-onlineInputPrev.x)/elapsed,-18,18),vy=cl((y-onlineInputPrev.y)/elapsed,-18,18);
+ paddle.x=x;paddle.y=y;paddle.vx=vx;paddle.vy=vy;
+ if(host){P.bx=x;P.by=y;P.bz=1.55;}
+ onlineInputPrev={x,y,at:now};
+ onlineLocalInput={x,y,vx,vy,aim:aim(),tilt:host?tilt():-tilt(),rb:S.rb||0,sentAt:Date.now()};
+ onlineInputSendAccum+=dt;
+ if(onlineInputSendAccum>=1/60){onlineInputSendAccum=0;onlineSocket.emit('paddle_input',onlineLocalInput);}
+ const canServe=ph==='serve'&&srv===(host?1:-1);$('svp').style.display=canServe?'flex':'none';$('pz').style.display='none';
+}
+function onlineSendServe(index){
+ if(!onlineSocket?.connected||M?.mode!=='online'||ph!=='serve')return;
+ const side=onlineRole==='host'?1:-1;if(srv!==side)return;
+ S.sv=index;save();onlineSocket.emit('serve_request',{serveIndex:index});$('svp').style.display='none';$('hint').textContent='サーブを送信しました。';
+}
+function onlineGuestServe(index){onlineSendServe(index);}
+function onlineAcceptRemoteServe(data){}
+function onlinePublishState(){}
+function onlineShowResult(){
+ if(onlineEnded)return;onlineEnded=true;$('hud').style.display='none';
+ const hostWon=ps>cs,won=onlineRole==='host'?hostWon:!hostWon;
+ if(won){S.w++;S.st++;S.best=Math.max(S.best,S.st);S.pts+=10;}else{S.l++;S.st=0;}
+ S.rec=[...(S.rec||[]),won?1:0].slice(-50);save();
+ ui('<h1 class="'+(won?'':'lose')+'">'+(won?'WIN!':'LOSE')+'</h1><div class="pn" style="padding:16px;text-align:center"><div class="big">'+ps+' - '+cs+'</div><div>オンライン対戦終了</div><small>試合結果はサーバーが確定しました。</small></div><div class="row" style="justify-content:center">'+btn('ホームへ戻る','onlineExit()','go')+'</div>','end');
+}
+const onlineServerOriginalApplyState=onlineApplyState;
+onlineApplyState=function(state){
+ if(!state||M?.mode!=='online'||!['host','guest'].includes(onlineRole))return;
+ const oldPhase=ph,oldScore=ps+':'+cs;
+ onlineServerOriginalApplyState(state);
+ if(state.phase==='point'&&oldPhase!=='point'&&state.pointWinner){
+  const won=state.pointWinner===(onlineRole==='host'?1:-1);pop(won?'POINT!':'LOST',won?'#ffd740':'#ff8a80');
+ }
+ if(ps+':'+cs!==oldScore||state.phase!==oldPhase)hud();
+ if(state.phase==='over')onlineShowResult();
+};
+onlineGuestEnd=onlineShowResult;
+const onlineServerOriginalNextServe=nextServe;
+nextServe=function(){if(M?.mode==='online')return;return onlineServerOriginalNextServe();};
 
 </script>
 </body></html>
