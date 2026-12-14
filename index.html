@@ -609,7 +609,7 @@ let last=performance.now();
 const lift=(x,y,z)=>Math.abs(z)<1.5&&Math.abs(x)<.88?Math.max(y,TY+.14):y;
 /* 傾きや柄まで含めた一番下が台より上になるように持ち上げる */
 const BOX=new THREE.Box3();function unbury(r){r.updateMatrixWorld(true);BOX.setFromObject(r);if(BOX.min.y<TY+.01&&BOX.max.z>-1.38&&BOX.min.z<1.38&&BOX.max.x>-.77&&BOX.min.x<.77)r.position.y+=TY+.01-BOX.min.y}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05)||.016;last=t;if(run&&!paused&&!RP.on){upd(dt);if(M?.mode==='online'&&onlineRole==='guest')onlineGuestFrame(dt);}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05)||.016;last=t;if(run&&!paused&&!RP.on){upd(dt);}
  if(RP.on)replayTick(dt);bm.visible=run>0;bm.position.set(B.x,B.y,B.z);bm.rotation.x+=B.wx*dt*.15;bm.rotation.y+=B.wy*dt*.15;
  const a=TL.geometry.attributes.position.array;for(let i=47;i>=3;i--)a[i]=a[i-3];a[0]=B.x;a[1]=B.y;a[2]=B.z;TL.geometry.attributes.position.needsUpdate=true;TL.material.color.set(tcol);TL.visible=run>0;
  {const v=Math.hypot(B.vx,B.vy,B.vz),on=Math.abs(B.x)<.7625&&Math.abs(B.z)<1.37&&B.y>TY-.05,sy=on?TY+.004:.004,h=Math.max(0,B.y-sy);bsh.visible=run>0;bsh.position.set(B.x,sy,B.z);bsh.scale.setScalar(1+h*.45);bsh.material.opacity=.45*cl(1-h/1.7,0,1);
@@ -780,7 +780,7 @@ function onlineGuestFrame(dt) {
   ray.setFromCamera(ptr, cam);
   const hit = ray.ray.intersectPlane(onlineFarPlane, v3);
   if (hit || keyboardPaddleActive()) {
-    const x = keyboardPaddleActive()?cl(onlineRemote.x-(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(-v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
+    const x = keyboardPaddleActive()?cl(onlineRemote.x-(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
     const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
     onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: -aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
     C.x = x; C.y = y; C.vx = vx; C.vy = vy;
