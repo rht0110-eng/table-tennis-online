@@ -749,6 +749,7 @@ function onlinePublishState(force = false) {
     p: [P.x,P.y,P.vx,P.vy,P.bx,P.by,P.bz],
     c: [C.x,C.y,C.vx,C.vy],
     score: [ps,cs,setP,setC,setNo,srv,rally,mxr],
+    bounces: bs.length,
     phase: ph, serving, hitBy, paused: !!paused,
     racket: [PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z,
              CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z],
@@ -814,6 +815,7 @@ function onlineApplyState(state) {
   if (Array.isArray(state.b) && state.b.length >= 9) { onlineGuestSnapshots.push({ at: performance.now(), b: state.b.slice(0,9) }); if (onlineGuestSnapshots.length > 8) onlineGuestSnapshots.shift(); }
   if (Array.isArray(state.p) && state.p.length >= 7) [P.x,P.y,P.vx,P.vy,P.bx,P.by,P.bz] = state.p;
   if (Array.isArray(state.score) && state.score.length >= 8) [ps,cs,setP,setC,setNo,srv,rally,mxr] = state.score;
+  if (Number.isFinite(state.bounces)) bs.length = cl(Math.round(state.bounces), 0, 2);
   if (state.phase) ph = state.phase;
   if (state.serving != null) serving = state.serving;
   if (state.hitBy != null) hitBy = state.hitBy;
