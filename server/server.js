@@ -177,7 +177,7 @@ io.on('connection', socket => {
     const room = roomFor(socket);
     if (!room || room.status !== 'playing' || socket.data.role !== 'host') return;
     const now = Date.now();
-    if (now - room.lastStateAt < 25) return; // max ~40 snapshots / second
+    if (now - room.lastStateAt < 15) return; // allow up to ~66 snapshots / second
     room.lastStateAt = now;
     const arr = (value, length, limit) => Array.isArray(value) && value.length === length && value.every(Number.isFinite)
       ? value.map(v => clamp(v, -limit, limit)) : null;
