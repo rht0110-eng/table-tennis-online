@@ -1,0 +1,920 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>3D TABLE TENNIS WORLD TOUR ULTIMATE</title>
+<meta name="claude:search" content="ラケットとボールだけで遊ぶアニメ調の3D卓球ゲーム。マウスやスワイプでラケットを動かして打ち返し、ドライブ・スマッシュ・カット・ロブを打ち分ける。世界ツアー、フリーマッチ対応。Table Tennis World Tour風。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a1e;--blue:#2f86ff;--cyan:#55e0ff;--red:#ff3b4e;--gold:#ffd23f;--text:#fff;--mute:#b9c8f0;color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Zen Kaku Gothic New",system-ui,"Hiragino Sans","Yu Gothic",sans-serif;font-weight:700;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+i,em{font-style:normal}
+.scr{position:fixed;inset:0;display:none;overflow:auto;z-index:5;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(120% 90% at 50% 100%,rgba(30,90,255,.45),transparent 60%),linear-gradient(rgba(4,9,32,.82),rgba(7,20,70,.7))}
+.scr.on{display:flex;flex-direction:column;animation:in .25s ease-out}@keyframes in{from{opacity:0}}
+.wrap{width:min(1060px,100%);margin:auto;display:flex;flex-direction:column;gap:14px}
+/* 斜めのパネルとボタン */
+.pn{background:linear-gradient(160deg,rgba(18,52,140,.93),rgba(6,14,48,.95));border:2px solid var(--blue);border-radius:10px;box-shadow:0 0 16px rgba(47,134,255,.55),inset 0 0 26px rgba(47,134,255,.22)}
+.ph{display:inline-block;margin:-2px 0 10px -2px;padding:7px 38px 7px 14px;background:linear-gradient(90deg,#1c62e8,#12318a);clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);border-radius:8px 0 0 0;font-style:italic;font-weight:900;font-size:17px}
+.pb{padding:0 16px 14px}
+.b{position:relative;border:2px solid var(--blue);background:linear-gradient(160deg,#1b55c9,#0a1c5e);transform:skewX(-10deg);border-radius:8px;padding:10px 26px;font-weight:900;font-size:17px;box-shadow:0 0 12px rgba(47,134,255,.6),inset 0 0 14px rgba(85,224,255,.3);transition:filter .15s,translate .15s}
+.b>span{display:inline-block;transform:skewX(10deg)}
+.b:hover,.b:focus-visible{filter:brightness(1.3);translate:0 -2px;outline:none}.b:focus-visible{outline:3px solid #fff}
+.b.g{background:linear-gradient(160deg,#142a6e,#091340)}
+.b.s{font-size:14px;padding:7px 18px;background:rgba(9,22,70,.9);box-shadow:none;border-color:#31539f}.b.s.on{background:linear-gradient(160deg,#2f86ff,#1546b8);border-color:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.b.go{font-size:clamp(22px,4.5vw,32px);font-style:italic;padding:14px 56px;color:#201500;background:linear-gradient(#ffe56b,#ffb300);border-color:#fff3b0;box-shadow:0 0 22px rgba(255,190,30,.75)}
+.b.go>span::after{content:" ▶";font-size:.75em}
+.b[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{padding:8px 26px 8px 16px}
+.title{margin:0;font-size:clamp(19px,4vw,28px);font-style:italic;font-weight:900;padding:6px 14px 6px 40px;border-bottom:2px solid var(--blue);background:linear-gradient(90deg,transparent,rgba(20,60,170,.85) 30%)}
+.title::before{content:"//";color:var(--blue);margin-right:12px}
+.info{display:flex;gap:12px;align-items:center;padding:10px 16px;flex:1;min-width:220px;font-size:14px}.info::before{content:"i";flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:#0a1c5e;display:grid;place-items:center;font:900 italic 18px serif}
+.foot{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch;justify-content:flex-end}
+.lbl{font-size:13px;color:var(--mute)}
+small{color:var(--mute);font-size:12px;line-height:1.6}
+/* ホーム */
+.logo{margin:0;font-style:italic;font-weight:900;font-size:clamp(40px,8vw,78px);line-height:.88;letter-spacing:-1px;text-shadow:0 4px 0 #0a1c5e,0 0 26px rgba(47,134,255,.8)}
+.logo em{display:block;padding-left:.45em;background:linear-gradient(#fff 15%,#55e0ff 45%,#2f86ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #0a1c5e)}
+.logo em::after{content:"";display:inline-block;width:.3em;height:.3em;border-radius:50%;margin-left:.18em;background:radial-gradient(circle at 35% 30%,#fff,#b8c4e8);vertical-align:.45em;-webkit-background-clip:border-box;background-clip:border-box}
+.chip{display:flex;gap:14px;align-items:center;padding:8px 18px;min-width:210px;text-align:left}.lv{height:5px;background:#24397a;border-radius:3px;margin-top:4px}.lv>i{display:block;height:100%;background:var(--cyan);border-radius:3px}
+.gear{width:52px;height:52px;padding:0;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{position:relative;overflow:hidden;text-align:left;padding:14px 16px;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;transform:none;transition:translate .15s,filter .15s}
+.tile:hover,.tile:focus-visible{translate:0 -4px;filter:brightness(1.22);outline:none;border-color:var(--cyan)}
+.tile b{font-style:italic;font-weight:900;font-size:clamp(20px,2.7vw,27px);line-height:1;position:relative;z-index:1;text-shadow:0 2px 6px #000}
+.tile span{font-size:13px;position:relative;z-index:1;text-shadow:0 1px 4px #000}.tile::after{content:"›";position:absolute;left:18px;bottom:6px;font-size:30px;z-index:1}
+.tile svg{position:absolute;right:-4px;bottom:-4px;width:58%;height:78%}
+.tile.big{grid-column:span 2;min-height:230px}.tile.big b{font-size:clamp(32px,6vw,58px);max-width:60%}.tile.big svg{width:52%;height:96%}
+.tile.pu{background:linear-gradient(150deg,rgba(52,28,140,.95),rgba(16,10,60,.95));border-color:#6b63ff}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.tile{min-height:122px}.tile.big{min-height:160px}}
+/* 難易度カード */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.dc{transform:skewX(-4deg);padding:14px 8px 12px;text-align:center;border-color:var(--c);box-shadow:0 0 10px var(--c),inset 0 0 30px color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(170deg,#0c1850,#070d30);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.78}
+.dc.on{opacity:1;border-width:4px;box-shadow:0 0 30px var(--c),inset 0 0 40px color-mix(in srgb,var(--c) 60%,transparent);translate:0 -6px}
+.dc b{font-size:clamp(17px,2.6vw,27px);font-style:italic;font-weight:900;white-space:nowrap}.dc svg{width:80%;height:110px}.dc em{color:var(--gold);letter-spacing:1px;font-size:15px}.dc em i{color:#44507a}.dc small{min-height:3.2em}
+.prevbox{height:200px}.prevbox svg{display:block;width:100%;height:100%}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}.dc svg{height:60px}}
+/* 一覧・戦績・設定 */
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;width:100%;padding:9px 14px;text-align:left;border:2px solid #2a4a9c;border-radius:8px;background:linear-gradient(100deg,rgba(20,56,150,.92),rgba(7,16,52,.92));font-weight:900}
+.li>i{font-style:italic;font-size:24px;color:var(--cyan)}.li small{display:block;font-weight:700}.li>em{font-size:13px;color:var(--mute);text-align:right}
+button.li:hover:not([disabled]),button.li:focus-visible{border-color:var(--cyan);filter:brightness(1.25);outline:none}button.li[disabled]{opacity:.45}
+.li.now{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.rec{display:grid;grid-template-columns:1fr 1.45fr;gap:14px}.rec>div{display:flex;flex-direction:column;gap:14px}.duo{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media(max-width:720px){.rec,.duo{grid-template-columns:1fr}}
+.kv{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #2a4a9c;padding:5px 2px}.kv b{font-size:26px;font-style:italic;font-weight:900}
+.ava{width:88px;height:88px;border:2px solid var(--blue);border-radius:10px;display:grid;place-items:center;background:linear-gradient(#1b55c9,#0a1c5e);font-size:44px}
+.pill{font-size:13px;padding:3px 10px;border:1px solid #31539f;border-radius:4px;opacity:.4}.pill.on{opacity:1;border-color:var(--gold);color:var(--gold)}
+.sw{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid #ffffff55;padding:0}.sw.on{border-color:#fff;box-shadow:0 0 14px var(--cyan)}
+.end{text-align:center;align-items:center}.end h1{margin:0;font-size:clamp(64px,16vw,150px);font-style:italic;font-weight:900;line-height:1;color:var(--gold);text-shadow:0 6px 0 #0a1c5e,0 0 30px currentColor}.end h1.lose{color:#9fb0e0}
+.end .pn{padding:14px 34px;min-width:min(420px,100%)}.big{font-size:40px;font-style:italic;font-weight:900}
+/* 試合中の表示 */
+#hud{position:fixed;top:0;left:0;right:0;display:none;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;pointer-events:none;gap:8px}
+#hud button{pointer-events:auto}
+.sb{display:flex;flex-direction:column;gap:4px}
+.sr{display:grid;grid-template-columns:minmax(120px,17vw) 26px 54px;align-items:stretch;transform:skewX(-12deg);border:2px solid var(--blue);border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#0a1c5e,#0c2470);box-shadow:0 0 12px rgba(47,134,255,.6);font-weight:900}
+.sr>*{transform:skewX(12deg);display:flex;align-items:center}.sr span{padding-left:14px;font-size:16px;white-space:nowrap}.sr em{color:var(--mute);justify-content:center;font-size:15px}
+.sr b{transform:none;justify-content:center;font-size:27px;font-style:italic;background:var(--blue)}.sr:nth-child(2) b{background:var(--red)}.sr.sv span::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);margin-left:8px;box-shadow:0 0 8px var(--gold)}
+#info{margin-top:8px;font-size:12px;line-height:1.55;text-align:right;padding:6px 14px 6px 34px;background:linear-gradient(90deg,transparent,rgba(9,24,80,.9) 40%);border-bottom:2px solid var(--blue);position:fixed;right:0;top:calc(env(safe-area-inset-top,0px) + 62px)}
+#svb{display:none}
+#pz{width:56px;height:46px;padding:0;margin-left:auto}#pz::after{content:"";position:absolute;left:19px;top:11px;width:5px;height:20px;background:#fff;box-shadow:11px 0 0 #fff}
+#help{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);display:none;pointer-events:none;padding:8px 24px;font-size:14px;z-index:1}
+#svp{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:none;justify-content:center;flex-wrap:wrap;gap:8px 10px;z-index:2;padding:0 8px}
+#svp>div{width:100%;text-align:center;font-size:12px;text-shadow:0 1px 4px #000,0 0 3px #000}
+#pop{position:fixed;left:0;right:0;top:28%;text-align:center;font-size:clamp(34px,9vw,78px);font-weight:900;font-style:italic;pointer-events:none;opacity:0;text-shadow:0 4px 0 #0a1c5e,0 0 22px currentColor}
+#pop.go{animation:pp 1s ease-out}@keyframes pp{0%{opacity:0;transform:translateX(-60px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateX(40px)}}
+#sl{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.55) 0 1.2deg,transparent 1.2deg 7deg);-webkit-mask:radial-gradient(circle at 50% 45%,transparent 25%,#000 85%);mask:radial-gradient(circle at 50% 45%,transparent 25%,#000 85%)}
+#sl.go{animation:sl .35s ease-out}@keyframes sl{0%{opacity:.9}100%{opacity:0}}
+#hint{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:0;right:0;text-align:center;font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000,0 0 3px #000;z-index:3}
+@media (prefers-reduced-motion:reduce){.scr.on{animation:none}.b,.tile{transition:none}}
+#svp:empty{display:none!important}
+#rpl{position:fixed;inset:0;display:none;pointer-events:none;z-index:4}
+#rpl .rb{position:absolute;left:0;right:0;height:9vh;background:#000;animation:rbar .5s ease-out}#rpl .t{top:0}#rpl .b{bottom:0}@keyframes rbar{from{height:0}}
+#rpl .rtag{position:absolute;left:4vw;top:calc(9vh + 14px);padding:6px 18px;background:linear-gradient(90deg,#d50000,#8e0000);color:#fff;font:900 italic clamp(18px,3.6vw,30px) sans-serif;letter-spacing:.12em;display:flex;align-items:center;gap:10px;transform:skewX(-10deg);box-shadow:0 4px 14px #0008}
+#rpl .rtag u{width:.55em;height:.55em;border-radius:50%;background:#fff;animation:rpb 1s infinite}#rpl .rtag small{font-size:.5em;opacity:.9;letter-spacing:.05em}@keyframes rpb{50%{opacity:.15}}
+#rps{position:absolute;left:0;right:0;bottom:calc(9vh + 18px);text-align:center;color:#fff;font:900 italic clamp(34px,9vw,84px) sans-serif;text-shadow:0 4px 0 #0a1c5e,0 0 22px currentColor}#rps small{display:block;font-size:.3em;letter-spacing:.22em;opacity:.95}
+#rpl .rsk{position:absolute;right:3vw;bottom:calc(9vh + 8px);font-size:11px;opacity:.7;color:#fff;text-shadow:0 1px 3px #000}
+#spd{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:12px;line-height:1.55;font-weight:800;font-style:italic;color:#fff;opacity:0;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:3;transition:opacity .25s}#spd b{font-size:17px}
+
+/* Compact language picker */
+.lang-shell{width:min(520px,100%);margin:auto;padding:clamp(16px,3vw,26px);border:1px solid rgba(91,157,255,.42);border-radius:22px;background:linear-gradient(145deg,rgba(12,27,67,.96),rgba(5,12,34,.97));box-shadow:0 22px 70px #0008,inset 0 1px 0 #ffffff12;text-align:left}
+.lang-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.lang-mark{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#256be0,#14316f);font-size:23px;box-shadow:0 5px 18px #1265e855}
+.lang-kicker{font-size:10px;letter-spacing:2px;color:#79b9ff;font-weight:900}
+.lang-head h1{margin:2px 0 0;font-size:clamp(20px,4vw,25px);line-height:1.15;letter-spacing:.5px}
+.lang-head p{margin:5px 0 0;color:#aabbe0;font-size:12px;font-weight:500}
+.lang-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lang-option{min-width:0;min-height:54px;display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid #293f70;border-radius:12px;background:linear-gradient(145deg,#101f43,#0a1530);text-align:left;transition:border-color .15s,background .15s,transform .15s;transform:none}
+.lang-option:hover{border-color:#65baff;background:linear-gradient(145deg,#18366c,#102348);transform:translateY(-1px)}
+.lang-option.selected{border-color:#58caff;background:linear-gradient(145deg,#174b8c,#102b5b);box-shadow:inset 0 0 0 1px #58caff55}
+.lang-flag{font-size:21px;line-height:1;flex:none}.lang-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.lang-check{font-size:12px;color:#7de1ff;font-weight:900;width:12px;text-align:center}
+.lang-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:#7187b5;font-size:9px;letter-spacing:1.5px;font-weight:900}.lang-back{border:1px solid #38517f;border-radius:9px;background:#101f43;color:#d8e7ff;padding:8px 14px;font-size:11px;font-weight:800;letter-spacing:.8px;cursor:pointer}.lang-back:hover{border-color:#65baff;background:#18366c}
+@media(max-width:520px){.lang-shell{padding:15px;border-radius:17px}.lang-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.lang-option{min-height:50px;padding:7px 8px}.lang-name{font-size:12px}}
+
+</style></head><body>
+<div id="hud"><div id="sc"></div><div id="info"></div><button class="b g s" id="svb"></button><button class="b g s" id="pz" aria-label="一時停止"></button></div>
+<div id="help" class="pn"></div><div id="pop"></div><div id="sl"></div><div id="hint"></div><div id="svp"></div><div id="spd"></div><div id="rpl"><i class="rb t"></i><i class="rb b"></i><div class="rtag"><u></u><span id="replayText">REPLAY</span><small id="replaySlow">SLOW ×0.3</small></div><div id="rps"></div><div class="rsk" id="replaySkip">Tap to skip</div></div><input type="range" id="dz" min="45" max="160" value="100" oninput="RYm=Math.min(1.6,this.value/100)" style="position:fixed;right:6px;top:28%;height:44%;display:none;writing-mode:vertical-lr;direction:rtl;touch-action:none;opacity:.8;z-index:2"><div class="scr on" id="m"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),gs=()=>Math.random()+Math.random()+Math.random()-1.5;
+let S={rb:0,bo:3,df:1,country:-1,w:0,l:0,st:0,best:0,pts:0,tro:{},tp:{},unl:1,sh:{smash:0,drive:0,cut:0,lob:0,side:0},rc:'#e53935',tc:'#1546bd',bg:0,snd:1,hq:1,ob:0,lang:''};
+/* Persistent local profile: primary save + recovery backup */
+const SAVE_KEY='ttwt3', BACKUP_KEY='ttwt3_backup', SAVE_VERSION=2;
+try{
+ let raw=localStorage.getItem(SAVE_KEY);
+ if(!raw) raw=localStorage.getItem(BACKUP_KEY);
+ if(raw){const loaded=JSON.parse(raw);if(loaded&&typeof loaded==='object'&&!Array.isArray(loaded))Object.assign(S,loaded);}
+}catch(e){try{const backup=JSON.parse(localStorage.getItem(BACKUP_KEY)||'null');if(backup&&typeof backup==='object')Object.assign(S,backup)}catch(_){}}
+if(S.tc=='#1e6fd9')S.tc='#1546bd';
+if(S.rb>3&&!S.mido)S.rb=0;
+let savePending=false;
+const save=()=>{
+ try{
+  S._saveVersion=SAVE_VERSION;S._savedAt=Date.now();
+  const data=JSON.stringify(S);
+  localStorage.setItem(BACKUP_KEY,data);
+  localStorage.setItem(SAVE_KEY,data);
+  savePending=false;
+ }catch(e){savePending=true;console.warn('セーブに失敗しました。ブラウザの保存容量・設定を確認してください。',e);}
+};
+addEventListener('pagehide',()=>{if(savePending||S)save()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+S.lang='ja';document.documentElement.lang='ja';document.documentElement.dir='ltr';
+const LANGS=[['ja','🇯🇵','日本語'],['en','🇺🇸','English'],['zh-CN','🇨🇳','简体中文'],['ko','🇰🇷','한국어']];
+const WORDS={
+'en':{'ゲームスタート':'START GAME','カテゴリーを選択':'SELECT CATEGORY','どちらのカテゴリーで挑戦する？':'Choose your category','男子':'MEN','女子':'WOMEN','選択したカテゴリーのランキング・対戦相手が適用されます。':'Rankings and opponents will match your category.','選手登録':'PLAYER REGISTRATION','選手名':'Player name','名前を入力':'Enter your name','決定':'CONFIRM','所属国を選択':'SELECT COUNTRY','所属国を選ぶ':'SELECT COUNTRY','登録が終わったらホーム画面へ進みます。':'Continue to Home after registration.','ホーム':'HOME','設定':'SETTINGS','音':'Sound','画質':'Graphics','高':'High','軽量':'Low','視点':'Camera','正面':'Front','斜め':'Angled','ゴール後のリプレイ':'Point replay','操作方法':'CONTROLS','対戦設定':'MATCH SETTINGS','難易度を選択してください':'Choose difficulty','試合開始！':'START MATCH!','試合をやめる':'QUIT MATCH','再開':'RESUME','言語':'Language','言語を選択':'SELECT LANGUAGE','次へ':'CONTINUE','戻る':'BACK','WORLD TOUR':'WORLD TOUR','カスタマイズ':'CUSTOMIZE','戦績':'RECORDS','フリーマッチ':'FREE MATCH','大会':'TOURNAMENT','ランキング':'RANKING'},
+'es':{'ゲームスタート':'INICIAR JUEGO','カテゴリーを選択':'ELEGIR CATEGORÍA','どちらのカテゴリーで挑戦する？':'Elige tu categoría','男子':'MASCULINO','女子':'FEMENINO','選手登録':'REGISTRO','選手名':'Nombre del jugador','名前を入力':'Escribe tu nombre','決定':'CONFIRMAR','所属国を選択':'ELEGIR PAÍS','設定':'AJUSTES','音':'Sonido','画質':'Gráficos','言語を選択':'ELEGIR IDIOMA','次へ':'CONTINUAR','戻る':'VOLVER','試合開始！':'¡EMPEZAR!','フリーマッチ':'PARTIDO LIBRE','大会':'TORNEO','ランキング':'CLASIFICACIÓN'},
+'fr':{'ゲームスタート':'COMMENCER','カテゴリーを選択':'CHOISIR LA CATÉGORIE','どちらのカテゴリーで挑戦する？':'Choisissez votre catégorie','男子':'HOMMES','女子':'FEMMES','選手登録':'INSCRIPTION','選手名':'Nom du joueur','名前を入力':'Entrez votre nom','決定':'VALIDER','所属国を選択':'CHOISIR LE PAYS','設定':'PARAMÈTRES','音':'Son','画質':'Graphismes','言語を選択':'CHOISIR LA LANGUE','次へ':'CONTINUER','戻る':'RETOUR','試合開始！':'COMMENCER LE MATCH','フリーマッチ':'MATCH LIBRE','大会':'TOURNOI','ランキング':'CLASSEMENT'},
+'de':{'ゲームスタート':'SPIEL STARTEN','カテゴリーを選択':'KATEGORIE WÄHLEN','どちらのカテゴリーで挑戦する？':'Wähle deine Kategorie','男子':'HERREN','女子':'DAMEN','選手登録':'SPIELERREGISTRIERUNG','選手名':'Spielername','名前を入力':'Namen eingeben','決定':'BESTÄTIGEN','所属国を選択':'LAND WÄHLEN','設定':'EINSTELLUNGEN','音':'Ton','画質':'Grafik','言語を選択':'SPRACHE WÄHLEN','次へ':'WEITER','戻る':'ZURÜCK','試合開始！':'MATCH STARTEN','フリーマッチ':'FREIES MATCH','大会':'TURNIER','ランキング':'RANGLISTE'},
+'pt':{'ゲームスタート':'INICIAR JOGO','カテゴリーを選択':'ESCOLHER CATEGORIA','どちらのカテゴリーで挑戦する？':'Escolha sua categoria','男子':'MASCULINO','女子':'FEMININO','選手登録':'CADASTRO','選手名':'Nome do jogador','名前を入力':'Digite seu nome','決定':'CONFIRMAR','所属国を選択':'ESCOLHER PAÍS','設定':'CONFIGURAÇÕES','音':'Som','画質':'Gráficos','言語を選択':'ESCOLHER IDIOMA','次へ':'CONTINUAR','戻る':'VOLTAR','試合開始！':'INICIAR PARTIDA','フリーマッチ':'PARTIDA LIVRE','大会':'TORNEIO','ランキング':'RANKING'},
+'it':{'ゲームスタート':'INIZIA GIOCO','カテゴリーを選択':'SCEGLI CATEGORIA','どちらのカテゴリーで挑戦する？':'Scegli la tua categoria','男子':'UOMINI','女子':'DONNE','選手登録':'REGISTRAZIONE','選手名':'Nome giocatore','名前を入力':'Inserisci il nome','決定':'CONFERMA','所属国を選択':'SCEGLI PAESE','設定':'IMPOSTAZIONI','音':'Audio','画質':'Grafica','言語を選択':'SCEGLI LINGUA','次へ':'CONTINUA','戻る':'INDIETRO','試合開始！':'INIZIA PARTITA','フリーマッチ':'PARTITA LIBERA','大会':'TORNEO','ランキング':'CLASSIFICA'},
+'ko':{'ゲームスタート':'게임 시작','カテゴリーを選択':'카테고리 선택','どちらのカテゴリーで挑戦する？':'도전할 카테고리를 선택하세요','男子':'남자','女子':'여자','選手登録':'선수 등록','選手名':'선수 이름','名前を入力':'이름 입력','決定':'확인','所属国を選択':'국가 선택','設定':'설정','音':'사운드','画質':'그래픽','言語を選択':'언어 선택','次へ':'계속','戻る':'뒤로','試合開始！':'경기 시작!','フリーマッチ':'자유 경기','大会':'토너먼트','ランキング':'랭킹'},
+'zh-CN':{'ゲームスタート':'开始游戏','カテゴリーを選択':'选择组别','どちらのカテゴリーで挑戦する？':'选择你的比赛组别','男子':'男子组','女子':'女子组','選手登録':'选手注册','選手名':'选手名称','名前を入力':'输入名称','決定':'确认','所属国を選択':'选择国家','設定':'设置','音':'音效','画質':'画质','言語を選択':'选择语言','次へ':'继续','戻る':'返回','試合開始！':'开始比赛！','フリーマッチ':'自由比赛','大会':'锦标赛','ランキング':'排行榜'},
+'zh-TW':{'ゲームスタート':'開始遊戲','カテゴリーを選択':'選擇組別','どちらのカテゴリーで挑戦する？':'選擇你的比賽組別','男子':'男子組','女子':'女子組','選手登録':'選手註冊','選手名':'選手名稱','名前を入力':'輸入名稱','決定':'確認','所属国を選択':'選擇國家','設定':'設定','音':'音效','画質':'畫質','言語を選択':'選擇語言','次へ':'繼續','戻る':'返回','試合開始！':'開始比賽！','フリーマッチ':'自由比賽','大会':'錦標賽','ランキング':'排行榜'},
+'ru':{'ゲームスタート':'НАЧАТЬ ИГРУ','カテゴリーを選択':'ВЫБОР КАТЕГОРИИ','どちらのカテゴリーで挑戦する？':'Выберите категорию','男子':'МУЖЧИНЫ','女子':'ЖЕНЩИНЫ','選手登録':'РЕГИСТРАЦИЯ','選手名':'Имя игрока','名前を入力':'Введите имя','決定':'ПОДТВЕРДИТЬ','所属国を選択':'ВЫБРАТЬ СТРАНУ','設定':'НАСТРОЙКИ','音':'Звук','画質':'Графика','言語を選択':'ВЫБОР ЯЗЫКА','次へ':'ДАЛЕЕ','戻る':'НАЗАД','試合開始！':'НАЧАТЬ МАТЧ','フリーマッチ':'СВОБОДНЫЙ МАТЧ','大会':'ТУРНИР','ランキング':'РЕЙТИНГ'},
+'ar':{'ゲームスタート':'ابدأ اللعبة','カテゴリーを選択':'اختر الفئة','どちらのカテゴリーで挑戦する？':'اختر فئتك','男子':'رجال','女子':'نساء','選手登録':'تسجيل اللاعب','選手名':'اسم اللاعب','名前を入力':'أدخل اسمك','決定':'تأكيد','所属国を選択':'اختر الدولة','設定':'الإعدادات','音':'الصوت','画質':'الرسومات','言語を選択':'اختر اللغة','次へ':'متابعة','戻る':'رجوع','試合開始！':'ابدأ المباراة','フリーマッチ':'مباراة حرة','大会':'بطولة','ランキング':'التصنيف'}
+};
+const EXTRA={
+'en':{'大会に挑戦する':'Compete in tournaments','ラケットなどを変更':'Customize your gear','難易度を選んで試合を始める':'Choose a difficulty and start a match','操作方法':'CONTROLS','マウスや指でラケットを動かし、点線の先のリングに合わせて打ちます。':'Move the racket with your mouse or finger. Hit when the marker aligns with the ring.','所属国を選ぶ':'SELECT COUNTRY','CPU難易度':'CPU DIFFICULTY','試合形式':'MATCH FORMAT','試合数':'Matches','勝利数':'Wins','敗北数':'Losses','勝率':'Win rate','最高連勝':'Best streak','大会優勝':'Tournament wins','打球の記録':'SHOT STATS','実績':'ACHIEVEMENTS','コードを入力':'Enter code','コードが違います':'Invalid code','データ初期化':'RESET DATA','再戦':'REMATCH','ホーム':'HOME','次の試合':'NEXT MATCH','サーブを選択':'SELECT SERVE','試合開始':'START MATCH','指で打つ':'Touch to hit','マウスで打つ':'Move mouse to hit','勝利':'WIN','未開放':'LOCKED','世界':'World Rank ','位':'','かんたん':'EASY','ふつう':'NORMAL','むずかしい':'HARD','つよい':'EXPERT','最強':'MASTER','初勝利':'First Win','5連勝':'5 Win Streak','20勝':'20 Wins','スマッシュ10回':'10 Smashes','ドライブ25回':'25 Drives','カット10回':'10 Cuts','世界制覇':'World Champion','プラチナ':'Platinum','ゴールド':'Gold','シルバー':'Silver','ブロンズ':'Bronze','ラケット色':'Racket Color','卓球台の色':'Table Color','言語を選択してください':'Choose a language','表示する言語を選択してください':'Choose your display language','タップでスキップ':'Tap to skip','コード成功！':'Code accepted!','入手済みです。装備しました':'Already unlocked. Equipped.','色の変更は性能に影響しません':'Color changes do not affect stats','勝率の推移':'Win Rate History','よく使うラバー':'Favorite Rubber','使用率':'Usage','ランク':'Rank','ラリー':'Rally','相手のサーブ':'Opponent serves','輪が重なる瞬間にもう一度タップ':'Tap again when the rings overlap','輪が重なる瞬間にクリック':'Click again when the rings overlap','ノーマル':'Normal','安定した基本サーブ':'A reliable basic serve','ロング':'Long','速くて深い。奥を狙う':'Fast and deep. Aim for the back line','ショート':'Short','ネット際に落とす短いサーブ':'A short serve that drops near the net','下回転':'Backspin','バックスピンで返しにくい':'Backspin makes it harder to return','横回転':'Sidespin','右へ曲がる':'Curves right','左へ曲がる':'Curves left','サーブ':'Serve','裏ソフト':'Inverted','標準。回転もスピードもバランス型':'Balanced spin and speed','粘着':'Tacky','強い回転。少し遅い':'Heavy spin, slightly slower','表ソフト':'Pips-out','Less spin, faster and more direct':'','粒高':'Long Pips','相手の回転を逆にして返す。変化球向き':'Reverses incoming spin; ideal for tricky shots','カスタマイズ':'CUSTOMIZE','プレビュー':'PREVIEW','ラバー':'RUBBER','視点':'Camera','正面':'Front','斜め':'Angled','高':'High','軽量':'Low','音':'Sound','画質':'Graphics','ゴール後のリプレイ':'Point Replay','会場の色（フリー）':'Venue Color (Free Match)','もう一度押すと初期化':'Press again to reset'},
+'es':{'大会に挑戦する':'Jugar torneos','ラケットなどを変更':'Personalizar equipo','操作方法':'CONTROLES','所属国を選ぶ':'ELEGIR PAÍS','CPU難易度':'DIFICULTAD CPU','試合形式':'FORMATO DEL PARTIDO','試合数':'Partidos','勝利数':'Victorias','敗北数':'Derrotas','勝率':'Porcentaje de victorias','最高連勝':'Mejor racha','大会優勝':'Títulos','打球の記録':'ESTADÍSTICAS DE GOLPES','実績':'LOGROS','コードを入力':'Introduce el código','コードが違います':'Código no válido','データ初期化':'RESTABLECER DATOS','再戦':'REVANCHA','ホーム':'INICIO','次の試合':'SIGUIENTE PARTIDO','サーブを選択':'ELEGIR SAQUE','試合開始':'EMPEZAR PARTIDO','タップでスキップ':'Toca para omitir','勝利':'Victoria','未開放':'Bloqueado','言語を選択してください':'Elige un idioma','表示する言語を選択してください':'Elige el idioma de visualización'},
+'fr':{'大会に挑戦する':'Jouer les tournois','ラケットなどを変更':'Personnaliser l’équipement','操作方法':'COMMANDES','所属国を選ぶ':'CHOISIR LE PAYS','CPU難易度':'DIFFICULTÉ CPU','試合形式':'FORMAT DU MATCH','試合数':'Matchs','勝利数':'Victoires','敗北数':'Défaites','勝率':'Taux de victoire','最高連勝':'Meilleure série','大会優勝':'Titres','打球の記録':'STATISTIQUES DE FRAPPE','実績':'SUCCÈS','コードを入力':'Saisir le code','コードが違います':'Code invalide','データ初期化':'RÉINITIALISER LES DONNÉES','再戦':'REJOUER','ホーム':'ACCUEIL','次の試合':'MATCH SUIVANT','サーブを選択':'CHOISIR LE SERVICE','試合開始':'COMMENCER LE MATCH','タップでスキップ':'Toucher pour passer','未開放':'Verrouillé','言語を選択してください':'Choisissez une langue'},
+'de':{'大会に挑戦する':'Turniere spielen','ラケットなどを変更':'Ausrüstung anpassen','操作方法':'STEUERUNG','所属国を選ぶ':'LAND WÄHLEN','CPU難易度':'CPU-SCHWIERIGKEIT','試合形式':'SPIELFORMAT','試合数':'Spiele','勝利数':'Siege','敗北数':'Niederlagen','勝率':'Siegquote','最高連勝':'Beste Serie','大会優勝':'Turniersiege','打球の記録':'SCHLAGSTATISTIK','実績':'ERFOLGE','コードを入力':'Code eingeben','コードが違います':'Ungültiger Code','データ初期化':'DATEN ZURÜCKSETZEN','再戦':'NOCHMAL SPIELEN','ホーム':'STARTSEITE','次の試合':'NÄCHSTES SPIEL','サーブを選択':'AUFSCHLAG WÄHLEN','試合開始':'SPIEL STARTEN','タップでスキップ':'Zum Überspringen tippen','未開放':'Gesperrt','言語を選択してください':'Sprache auswählen'},
+'pt':{'大会に挑戦する':'Jogar torneios','ラケットなどを変更':'Personalizar equipamento','操作方法':'CONTROLES','所属国を選ぶ':'ESCOLHER PAÍS','CPU難易度':'DIFICULDADE da CPU','試合形式':'FORMATO DA PARTIDA','試合数':'Partidas','勝利数':'Vitórias','敗北数':'Derrotas','勝率':'Taxa de vitória','最高連勝':'Melhor sequência','大会優勝':'Títulos','打球の記録':'ESTATÍSTICAS DE GOLPES','実績':'CONQUISTAS','コードを入力':'Inserir código','コードが違います':'Código inválido','データ初期化':'REDEFINIR DADOS','再戦':'JOGAR NOVAMENTE','ホーム':'INÍCIO','次の試合':'PRÓXIMA PARTIDA','サーブを選択':'ESCOLHER SAQUE','試合開始':'INICIAR PARTIDA','タップでスキップ':'Toque para pular','未開放':'Bloqueado','言語を選択してください':'Escolha um idioma'},
+'it':{'大会に挑戦する':'Gioca i tornei','ラケットなどを変更':'Personalizza equipaggiamento','操作方法':'COMANDI','所属国を選ぶ':'SCEGLI PAESE','CPU難易度':'DIFFICOLTÀ CPU','試合形式':'FORMATO PARTITA','試合数':'Partite','勝利数':'Vittorie','敗北数':'Sconfitte','勝率':'Percentuale vittorie','最高連勝':'Miglior serie','大会優勝':'Titoli','打球の記録':'STATISTICHE DEI COLPI','実績':'OBIETTIVI','コードを入力':'Inserisci codice','コードが違います':'Codice non valido','データ初期化':'RESET DATI','再戦':'RIGIOCA','ホーム':'HOME','次の試合':'PARTITA SUCCESSIVA','サーブを選択':'SCEGLI SERVIZIO','試合開始':'INIZIA PARTITA','タップでスキップ':'Tocca per saltare','未開放':'Bloccato','言語を選択してください':'Scegli una lingua'},
+'ko':{'大会に挑戦する':'토너먼트 도전','ラケットなどを変更':'장비 커스터마이즈','操作方法':'조작 방법','所属国を選ぶ':'국가 선택','CPU難易度':'CPU 난이도','試合形式':'경기 방식','試合数':'경기 수','勝利数':'승리','敗北数':'패배','勝率':'승률','最高連勝':'최다 연승','大会優勝':'대회 우승','打球の記録':'타구 기록','実績':'업적','コードを入力':'코드 입력','コードが違います':'잘못된 코드','データ初期化':'데이터 초기화','再戦':'재경기','ホーム':'홈','次の試合':'다음 경기','サーブを選択':'서브 선택','試合開始':'경기 시작','タップでスキップ':'탭하여 건너뛰기','未開放':'잠김','言語を選択してください':'언어를 선택하세요'},
+'zh-CN':{'大会に挑戦する':'挑战锦标赛','ラケットなどを変更':'自定义装备','操作方法':'操作说明','所属国を選ぶ':'选择国家','CPU難易度':'CPU难度','試合形式':'比赛形式','試合数':'比赛场次','勝利数':'胜场','敗北数':'负场','勝率':'胜率','最高連勝':'最高连胜','大会優勝':'锦标赛冠军','打球の記録':'击球统计','実績':'成就','コードを入力':'输入代码','コードが違います':'代码无效','データ初期化':'重置数据','再戦':'再战','ホーム':'主页','次の試合':'下一场','サーブを選択':'选择发球','試合開始':'开始比赛','タップでスキップ':'点击跳过','未開放':'未解锁','言語を選択してください':'请选择语言'},
+'zh-TW':{'大会に挑戦する':'挑戰錦標賽','ラケットなどを変更':'自訂裝備','操作方法':'操作說明','所属国を選ぶ':'選擇國家','CPU難易度':'CPU難度','試合形式':'比賽形式','試合数':'比賽場次','勝利数':'勝場','敗北数':'敗場','勝率':'勝率','最高連勝':'最高連勝','大会優勝':'錦標賽冠軍','打球の記録':'擊球統計','実績':'成就','コードを入力':'輸入代碼','コードが違います':'代碼無效','データ初期化':'重設資料','再戦':'再戰','ホーム':'首頁','次の試合':'下一場','サーブを選択':'選擇發球','試合開始':'開始比賽','タップでスキップ':'點擊略過','未開放':'未解鎖','言語を選択してください':'請選擇語言'},
+'ru':{'大会に挑戦する':'Участвовать в турнирах','ラケットなどを変更':'Настроить экипировку','操作方法':'УПРАВЛЕНИЕ','所属国を選ぶ':'ВЫБРАТЬ СТРАНУ','CPU難易度':'СЛОЖНОСТЬ CPU','試合形式':'ФОРМАТ МАТЧА','試合数':'Матчи','勝利数':'Победы','敗北数':'Поражения','勝率':'Процент побед','最高連勝':'Лучшая серия','大会優勝':'Титулы','打球の記録':'СТАТИСТИКА УДАРОВ','実績':'ДОСТИЖЕНИЯ','コードを入力':'Введите код','コードが違います':'Неверный код','データ初期化':'СБРОСИТЬ ДАННЫЕ','再戦':'РЕВАНШ','ホーム':'ГЛАВНАЯ','次の試合':'СЛЕДУЮЩИЙ МАТЧ','サーブを選択':'ВЫБРАТЬ ПОДАЧУ','試合開始':'НАЧАТЬ МАТЧ','タップでスキップ':'Нажмите, чтобы пропустить','未開放':'Закрыто','言語を選択してください':'Выберите язык'},
+'ar':{'大会に挑戦する':'خض البطولات','ラケットなどを変更':'تخصيص المعدات','操作方法':'عناصر التحكم','所属国を選ぶ':'اختر الدولة','CPU難易度':'مستوى صعوبة الكمبيوتر','試合形式':'نظام المباراة','試合数':'المباريات','勝利数':'الانتصارات','敗北数':'الهزائم','勝率':'نسبة الفوز','最高連勝':'أفضل سلسلة','大会優勝':'ألقاب البطولة','打球の記録':'إحصائيات الضربات','実績':'الإنجازات','コードを入力':'أدخل الرمز','コードが違います':'الرمز غير صالح','データ初期化':'إعادة ضبط البيانات','再戦':'إعادة المباراة','ホーム':'الرئيسية','次の試合':'المباراة التالية','サーブを選択':'اختر الإرسال','試合開始':'ابدأ المباراة','タップでスキップ':'اضغط للتخطي','未開放':'مغلق','言語を選択してください':'اختر اللغة'}
+};
+for(const [k,v] of Object.entries(EXTRA))Object.assign(WORDS[k]||(WORDS[k]={}),v);
+
+const SERVE_NAME_FALLBACK={'左ロング横':'Long sidespin (left)','右ロング横':'Long sidespin (right)','下横回転(左)':'Backspin + sidespin (left)','下横回転(右)':'Backspin + sidespin (right)'};
+for(const k of ['en','es','fr','de','pt','it','ko','zh-CN','zh-TW','ru','ar'])for(const [a,b] of Object.entries(SERVE_NAME_FALLBACK))if(!WORDS[k][a])WORDS[k][a]=b;
+const COMPLETE_WORDS={"en":{"セーブに失敗しました。ブラウザの保存容量・設定を確認してください。":"Could not save. Check your browser storage and privacy settings.","日本":"Japan","アメリカ":"United States","中国":"China","韓国":"South Korea","ドイツ":"Germany","フランス":"France","ブラジル":"Brazil","イギリス":"United Kingdom","スウェーデン":"Sweden","インド":"India","オーストラリア":"Australia","エジプト":"Egypt","東京":"Tokyo","ロンドン":"London","ニューヨーク":"New York","リオ":"Rio de Janeiro","シドニー":"Sydney","カイロ":"Cairo","LET（やり直し）":"LET — Replay","第":"Set ","セット":"","獲得！":"WON!","失う":"LOST","(相手)":" (Opponent)","クリックでトス→輪が重なる瞬間にもう一度 ":"Click to toss, then click again when the rings overlap. Controls: ","向き:":"Direction:","なし=":"None =","A/D=":"A/D =","W=":"W =","S=":"S =","速く深く左へ曲がる":"Fast, deep, curves left","速く深く右へ曲がる":"Fast, deep, curves right","下回転+左へ曲がる":"Backspin + curves left","下回転+右へ曲がる":"Backspin + curves right","相手のサーブ: ":"Opponent serve: ","安定した基本サーブ":"A reliable basic serve","速くて深い。奥を狙う":"Fast and deep. Aim for the back of the table.","ネット際に落とす短いサーブ":"A short serve that drops close to the net.","バックスピンで返しにくい":"Backspin makes the ball harder to return.","右へ曲がる":"Curves to the right","左へ曲がる":"Curves to the left","サーブ":"Serve","裏ソフト":"Inverted rubber","標準。回転もスピードもバランス型":"Balanced spin and speed.","粘着":"Tacky rubber","回転が強くかかる。スピードはやや落ちる":"Produces heavy spin but slightly reduces speed.","表ソフト":"Short pips","回転は少なめ。球が速くて素直":"Less spin, but faster and more direct.","粒高":"Long pips","相手の回転を逆にして返す。変化球向き":"Reverses incoming spin; useful for disruptive returns.","midoridori 紅":"midoridori Crimson","桜柄・赤。回転えぐい／スマッシュ+150km/h／カット・ネット際の球が戻ってくる":"Red cherry-blossom design. Extreme spin, +150 km/h smash power, and returns chops and short net shots.","midoridori 紫":"midoridori Violet","桜柄・黒紫。性能は紅と同じ":"Black-and-purple cherry-blossom design. Same performance as Crimson.","かんたん":"EASY","ふつう":"NORMAL","むずかしい":"HARD","つよい":"EXPERT","最強":"MASTER","左カーブ":"Left curve","右カーブ":"Right curve","カーブドライブ":"Curved drive","左サイドカット":"Left sidespin chop","スライドスマッシュ":"Sliding smash","カーブロブ":"Curved lob","チキータ":"Chiquita","シュートドライブ":"Straight drive","右サイドカット":"Right sidespin chop","シュートロブ":"Straight lob","逆チキータ":"Reverse Chiquita","スピードドライブ":"Speed drive","パワースマッシュ":"Power smash","ロングツッツキ":"Long push","チョップ":"Chop","ストップ":"Stop","⚖バランス型":"⚖ Balanced all-rounder","🔪カット主戦":"🔪 Chop specialist","下回転でねばる":"Defends with heavy backspin","💥強打型":"💥 Power attacker","高い球は叩いてくる":"Smashes high balls","🌀ドライブ型":"🌀 Drive attacker","強い上回転で攻める":"Attacks with heavy topspin","🎭サーブ名人":"🎭 Serve specialist","いろいろなサーブを出す":"Uses a wide variety of serves","🌪カーブ使い":"🌪 Curve specialist","左右に曲げてくる":"Bends shots to both sides","1ゲーム":"1 game","セット制":"Best of sets","サーブ: 向きで変化":"SERVE: Direction changes spin","輪が重なる瞬間にもう一度タップ":"Tap again when the rings overlap","輪が重なる瞬間にクリック  A=左横 D=右横 W=ロング S=下回転（W/S+A/Dで組み合わせ）":"Click again when the rings overlap. A = left sidespin, D = right sidespin, W = long, S = backspin (combine with A/D).","（はやい）":" (EARLY)","（おそい）":" (LATE)","試合中は右上のボタンか数字キー1":"During a match, use the top-right button or number keys 1","6で変更できます":"through 6 to change this.","最長ラリー":"Longest rally","連勝":"Win streak","大会 優勝！":"TOURNAMENT CHAMPION!","戦績を確認する":"View your records","コード入力":"Enter code","打ち方":"HOW TO HIT","ラケットの振り方で決まる（上/下/ゆっくり/横/高い球を速く）":"Your swing determines the shot (up, down, slow, sideways, or fast against high balls).","ラケットを左 / 右へ向ける（技が変わる）":"Angle the racket left or right to change the technique.","面を伏せる / 開く（技が変わる）":"Close or open the racket face to change the technique.","上に振る":"Swing upward","なし":"None","ドライブ A":"Drive — A","カーブ D":"Curve — D","シュート W":"Straight — W","スピード S":"Speed — S","下に振る":"Swing downward","カット A/D":"Chop — A/D","サイドカット W":"Sidespin chop — W","ナックル S":"Knuckle — S","トスして輪が重なる瞬間にもう一度（サーブは一人称視点）":"Toss the ball, then tap again when the rings overlap. Serves use a first-person view.","動かし方":"CONTROLS","打つ瞬間に上へ振る":"Swing upward at contact","速く深く・上回転寄り / 下へ":"Fast and deep with topspin / swing down for","遅く浅く・下回転寄り / 右へ・左へ":"a slower, shorter backspin ball / swing right or left to","その向きに曲がる":"curve the ball in that direction.","ノーマル（上に振る":"Normal (swing up for","ロング / 下に振る":"long / swing down for","ショート）":"short).","横回転（左 / 右）":"Sidespin (left / right)","ロング / 下回転":"Long / backspin","ロング横回転":"Long sidespin","下横回転":"Backspin + sidespin","🏆 優勝":"🏆 CHAMPION","🔒 未開放":"🔒 LOCKED"," / 6 勝":" / 6 WINS","国を変更":"Change country","決勝に再挑戦":"Retry the final","初心者におすすめ！<br>気軽に楽しめます":"Recommended for beginners!<br>Enjoy a relaxed match.","標準的な難易度！<br>バランスの取れた戦い":"Standard difficulty!<br>A balanced challenge.","なかなか手強い！<br>本気の勝負です":"Quite challenging!<br>Time for a serious match.","強敵との戦い！<br>高度な打ち分けが必要":"A formidable opponent!<br>Use a wide range of shots.","最強の相手に挑戦！<br>究極の戦い":"Challenge the strongest opponent!<br>The ultimate match.","上回転":"Topspin","左横回転":"Left sidespin","右横回転":"Right sidespin","遅い":"Slow","普通":"Normal","速い":"Fast","フォア側（左）":"Forehand side (left)","中央":"Center","バック側（右）":"Backhand side (right)","2試合プレイすると":"Play two matches to unlock","勝率の推移が表示されます":"your win-rate history.","初勝利":"First victory","5連勝":"5-win streak","20勝":"20 victories","スマッシュ10回":"10 smashes","ドライブ25回":"25 drives","カット10回":"10 chops","大会優勝":"Tournament champion","世界制覇":"World champion","プラチナ":"Platinum","ゴールド":"Gold","シルバー":"Silver","ブロンズ":"Bronze","プレイヤー情報":"PLAYER PROFILE","総合成績":"OVERALL RECORD","🌸 コード成功！ midoridori ラケットを手に入れた！ 装備しました":"🌸 Code accepted! You received and equipped the midoridori racket.","🌸 入手済みです。装備しました":"🌸 Already unlocked and equipped.","名前を入力してね":"Please enter your name.","選択したカテゴリーのランキング・対戦相手が適用されます。":"Rankings and opponents will match your selected category.","登録が終わったらホーム画面へ進みます。":"After registration, you will continue to the home screen.","表示する言語を選択してください":"Choose your display language.","高":"High","軽量":"Low","斜め":"Angled","正面":"Front","言語":"Language","設定":"Settings","音":"Sound","画質":"Graphics","視点":"Camera","ゴール後のリプレイ":"Point-ending replay","試合をやめる":"Quit match","再開":"Resume","勝利":"WIN","世界":"World rank ","位":""},"zh-CN":{"セーブに失敗しました。ブラウザの保存容量・設定を確認してください。":"保存失败。请检查浏览器存储空间和隐私设置。","日本":"日本","アメリカ":"美国","中国":"中国","韓国":"韩国","ドイツ":"德国","フランス":"法国","ブラジル":"巴西","イギリス":"英国","スウェーデン":"瑞典","インド":"印度","オーストラリア":"澳大利亚","エジプト":"埃及","東京":"东京","ロンドン":"伦敦","ニューヨーク":"纽约","リオ":"里约热内卢","シドニー":"悉尼","カイロ":"开罗","LET（やり直し）":"擦网重发","第":"第","セット":"局","獲得！":"拿下！","失う":"失去","(相手)":"（对手）","クリックでトス→輪が重なる瞬間にもう一度 ":"点击抛球，圆环重合时再次点击。操作：","向き:":"方向：","なし=":"无 =","A/D=":"A/D =","W=":"W =","S=":"S =","速く深く左へ曲がる":"快速深球，向左侧拐弯","速く深く右へ曲がる":"快速深球，向右侧拐弯","下回転+左へ曲がる":"下旋并向左侧拐弯","下回転+右へ曲がる":"下旋并向右侧拐弯","相手のサーブ: ":"对手发球：","安定した基本サーブ":"稳定的基础发球","速くて深い。奥を狙う":"速度快、落点深，瞄准底线。","ネット際に落とす短いサーブ":"短球，落在球网附近。","バックスピンで返しにくい":"下旋强，让对手难以回球。","右へ曲がる":"向右侧旋转","左へ曲がる":"向左侧旋转","サーブ":"发球","裏ソフト":"反胶","標準。回転もスピードもバランス型":"标准配置，旋转与速度均衡。","粘着":"粘性胶皮","回転が強くかかる。スピードはやや落ちる":"旋转强，但速度略慢。","表ソフト":"正胶","回転は少なめ。球が速くて素直":"旋转较少，球速更快、线路直接。","粒高":"长胶","相手の回転を逆にして返す。変化球向き":"可以反转来球旋转，适合制造变化。","midoridori 紅":"midoridori 绯红","桜柄・赤。回転えぐい／スマッシュ+150km/h／カット・ネット際の球が戻ってくる":"红色樱花图案。旋转极强，扣杀速度加成 150 km/h，并能回击削球和网前短球。","midoridori 紫":"midoridori 紫罗兰","桜柄・黒紫。性能は紅と同じ":"黑紫色樱花图案，性能与绯红款相同。","かんたん":"简单","ふつう":"普通","むずかしい":"困难","つよい":"强者","最強":"最强","左カーブ":"左弧线球","右カーブ":"右弧线球","カーブドライブ":"弧圈弧线球","左サイドカット":"左侧旋削球","スライドスマッシュ":"滑步扣杀","カーブロブ":"弧线高吊球","チキータ":"拧拉","シュートドライブ":"直线弧圈球","右サイドカット":"右侧旋削球","シュートロブ":"直线高吊球","逆チキータ":"反向拧拉","スピードドライブ":"高速弧圈球","パワースマッシュ":"强力扣杀","ロングツッツキ":"长搓球","チョップ":"削球","ストップ":"摆短","⚖バランス型":"⚖ 均衡型","🔪カット主戦":"🔪 削球型","下回転でねばる":"以强下旋防守","💥強打型":"💥 强攻型","高い球は叩いてくる":"擅长扣杀高球","🌀ドライブ型":"🌀 弧圈型","強い上回転で攻める":"以强上旋主动进攻","🎭サーブ名人":"🎭 发球专家","いろいろなサーブを出す":"擅长使用多种发球","🌪カーブ使い":"🌪 弧线高手","左右に曲げてくる":"擅长向左右两侧制造弧线","1ゲーム":"一局制","セット制":"局数制","サーブ: 向きで変化":"发球：挥拍方向会改变旋转","輪が重なる瞬間にもう一度タップ":"圆环重合时再次点击","輪が重なる瞬間にクリック  A=左横 D=右横 W=ロング S=下回転（W/S+A/Dで組み合わせ）":"圆环重合时再次点击。A＝左侧旋，D＝右侧旋，W＝长球，S＝下旋（可与 A/D 组合）。","（はやい）":"（过早）","（おそい）":"（过晚）","試合中は右上のボタンか数字キー1":"比赛中可使用右上角按钮或数字键 1","6で変更できます":"至 6 切换发球。","最長ラリー":"最长回合","連勝":"连胜","大会 優勝！":"锦标赛冠军！","戦績を確認する":"查看战绩","コード入力":"输入兑换码","打ち方":"击球操作","ラケットの振り方で決まる（上/下/ゆっくり/横/高い球を速く）":"击球方式由挥拍动作决定（上挥、下挥、慢挥、横挥或快速处理高球）。","ラケットを左 / 右へ向ける（技が変わる）":"将球拍朝左或右调整，可改变击球技术。","面を伏せる / 開く（技が変わる）":"压低或打开拍面，可改变击球技术。","上に振る":"向上挥拍","なし":"无","ドライブ A":"弧圈球 — A","カーブ D":"弧线 — D","シュート W":"直线 — W","スピード S":"速度 — S","下に振る":"向下挥拍","カット A/D":"削球 — A/D","サイドカット W":"侧旋削球 — W","ナックル S":"不转球 — S","トスして輪が重なる瞬間にもう一度（サーブは一人称視点）":"抛球后，在圆环重合时再次点击。发球采用第一人称视角。","動かし方":"操作说明","打つ瞬間に上へ振る":"击球瞬间向上挥拍","速く深く・上回転寄り / 下へ":"快速打出深球并带上旋；向下挥拍则打出","遅く浅く・下回転寄り / 右へ・左へ":"较慢的短球并带下旋；向右或向左挥拍则","その向きに曲がる":"使球向对应方向拐弯。","ノーマル（上に振る":"普通球（向上挥拍为","ロング / 下に振る":"长球；向下挥拍为","ショート）":"短球。）","横回転（左 / 右）":"侧旋（左／右）","ロング / 下回転":"长球／下旋","ロング横回転":"长球侧旋","下横回転":"下旋侧旋","🏆 優勝":"🏆 冠军","🔒 未開放":"🔒 未解锁"," / 6 勝":" / 6 胜","国を変更":"更换国家","決勝に再挑戦":"再次挑战决赛","初心者におすすめ！<br>気軽に楽しめます":"推荐新手！<br>轻松享受比赛。","標準的な難易度！<br>バランスの取れた戦い":"标准难度！<br>攻守均衡的对决。","なかなか手強い！<br>本気の勝負です":"颇具挑战！<br>认真较量一番。","強敵との戦い！<br>高度な打ち分けが必要":"强敌来袭！<br>需要灵活运用各种击球。","最強の相手に挑戦！<br>究極の戦い":"挑战最强对手！<br>迎接终极对决。","上回転":"上旋","左横回転":"左侧旋","右横回転":"右侧旋","遅い":"慢","普通":"普通","速い":"快","フォア側（左）":"正手位（左侧）","中央":"中路","バック側（右）":"反手位（右侧）","2試合プレイすると":"完成两场比赛后","勝率の推移が表示されます":"即可查看胜率变化。","初勝利":"首胜","5連勝":"五连胜","20勝":"二十场胜利","スマッシュ10回":"扣杀十次","ドライブ25回":"弧圈球二十五次","カット10回":"削球十次","大会優勝":"锦标赛冠军","世界制覇":"世界冠军","プラチナ":"白金","ゴールド":"黄金","シルバー":"白银","ブロンズ":"青铜","プレイヤー情報":"选手信息","総合成績":"总成绩","🌸 コード成功！ midoridori ラケットを手に入れた！ 装備しました":"🌸 兑换成功！已获得并装备 midoridori 球拍。","🌸 入手済みです。装備しました":"🌸 已解锁并装备。","名前を入力してね":"请输入姓名。","選択したカテゴリーのランキング・対戦相手が適用されます。":"排行榜和对手将根据所选组别进行匹配。","登録が終わったらホーム画面へ進みます。":"注册完成后将进入主页。","表示する言語を選択してください":"请选择显示语言。","高":"高","軽量":"低","斜め":"斜视","正面":"正面","言語":"语言","設定":"设置","音":"音效","画質":"画质","視点":"视角","ゴール後のリプレイ":"得分后的回放","試合をやめる":"退出比赛","再開":"继续","勝利":"胜利","世界":"世界排名","位":"名"},"ko":{"セーブに失敗しました。ブラウザの保存容量・設定を確認してください。":"저장하지 못했습니다. 브라우저 저장 공간과 개인정보 설정을 확인하세요.","日本":"일본","アメリカ":"미국","中国":"중국","韓国":"대한민국","ドイツ":"독일","フランス":"프랑스","ブラジル":"브라질","イギリス":"영국","スウェーデン":"스웨덴","インド":"인도","オーストラリア":"호주","エジプト":"이집트","東京":"도쿄","ロンドン":"런던","ニューヨーク":"뉴욕","リオ":"리우데자네이루","シドニー":"시드니","カイロ":"카이로","LET（やり直し）":"렛 — 다시 진행","第":"제","セット":"세트","獲得！":"획득!","失う":"패배","(相手)":" (상대)","クリックでトス→輪が重なる瞬間にもう一度 ":"토스한 뒤 링이 겹치는 순간 다시 클릭하세요. 조작: ","向き:":"방향:","なし=":"없음 =","A/D=":"A/D =","W=":"W =","S=":"S =","速く深く左へ曲がる":"빠르고 깊으며 왼쪽으로 휘는 공","速く深く右へ曲がる":"빠르고 깊으며 오른쪽으로 휘는 공","下回転+左へ曲がる":"하회전과 왼쪽 사이드스핀","下回転+右へ曲がる":"하회전과 오른쪽 사이드스핀","相手のサーブ: ":"상대 서브: ","安定した基本サーブ":"안정적인 기본 서브","速くて深い。奥を狙う":"빠르고 깊게 보냅니다. 엔드라인을 노리세요.","ネット際に落とす短いサーブ":"네트 가까이에 짧게 떨어지는 서브","バックスピンで返しにくい":"강한 하회전으로 받아치기 어렵습니다.","右へ曲がる":"오른쪽으로 휘어집니다","左へ曲がる":"왼쪽으로 휘어집니다","サーブ":"서브","裏ソフト":"평면 러버","標準。回転もスピードもバランス型":"회전과 속도가 균형 잡힌 표준형입니다.","粘着":"점착 러버","回転が強くかかる。スピードはやや落ちる":"강한 회전을 만들지만 속도는 다소 느립니다.","表ソフト":"숏핌플","回転は少なめ。球が速くて素直":"회전은 적지만 공이 빠르고 직선적입니다.","粒高":"롱핌플","相手の回転を逆にして返す。変化球向き":"상대 회전을 반전시켜 돌려보내 변화구에 유리합니다.","midoridori 紅":"midoridori 크림슨","桜柄・赤。回転えぐい／スマッシュ+150km/h／カット・ネット際の球が戻ってくる":"붉은 벚꽃 디자인. 강력한 회전, 스매시 속도 +150km/h, 커트와 네트 앞 짧은 공을 되돌립니다.","midoridori 紫":"midoridori 바이올렛","桜柄・黒紫。性能は紅と同じ":"검보라 벚꽃 디자인. 성능은 크림슨과 같습니다.","かんたん":"쉬움","ふつう":"보통","むずかしい":"어려움","つよい":"강함","最強":"최강","左カーブ":"왼쪽 커브","右カーブ":"오른쪽 커브","カーブドライブ":"커브 드라이브","左サイドカット":"왼쪽 사이드 커트","スライドスマッシュ":"슬라이드 스매시","カーブロブ":"커브 로브","チキータ":"치키타","シュートドライブ":"슈트 드라이브","右サイドカット":"오른쪽 사이드 커트","シュートロブ":"슈트 로브","逆チキータ":"역 치키타","スピードドライブ":"스피드 드라이브","パワースマッシュ":"파워 스매시","ロングツッツキ":"롱 푸시","チョップ":"초핑","ストップ":"스톱","⚖バランス型":"⚖ 올라운드형","🔪カット主戦":"🔪 커트형","下回転でねばる":"강한 하회전으로 버팁니다","💥強打型":"💥 강타형","高い球は叩いてくる":"높은 공을 강하게 공격합니다","🌀ドライブ型":"🌀 드라이브형","強い上回転で攻める":"강한 상회전으로 공격합니다","🎭サーブ名人":"🎭 서브 전문가","いろいろなサーブを出す":"다양한 서브를 구사합니다","🌪カーブ使い":"🌪 커브 전문가","左右に曲げてくる":"좌우로 휘는 공을 보냅니다","1ゲーム":"1게임","セット制":"세트제","サーブ: 向きで変化":"서브: 방향에 따라 회전 변화","輪が重なる瞬間にもう一度タップ":"링이 겹치는 순간 다시 탭하세요","輪が重なる瞬間にクリック  A=左横 D=右横 W=ロング S=下回転（W/S+A/Dで組み合わせ）":"링이 겹치는 순간 다시 클릭하세요. A=왼쪽 횡회전, D=오른쪽 횡회전, W=롱, S=하회전 (A/D와 조합 가능).","（はやい）":" (빠름)","（おそい）":" (늦음)","試合中は右上のボタンか数字キー1":"경기 중에는 오른쪽 위 버튼 또는 숫자키 1~","6で変更できます":"6으로 서브를 변경할 수 있습니다.","最長ラリー":"최장 랠리","連勝":"연승","大会 優勝！":"대회 우승!","戦績を確認する":"전적 확인","コード入力":"코드 입력","打ち方":"타구 방법","ラケットの振り方で決まる（上/下/ゆっくり/横/高い球を速く）":"스윙 동작으로 타구가 결정됩니다 (위/아래/느리게/옆으로/높은 공을 빠르게).","ラケットを左 / 右へ向ける（技が変わる）":"라켓 방향을 왼쪽 또는 오른쪽으로 향하면 기술이 바뀝니다.","面を伏せる / 開く（技が変わる）":"라켓 면을 닫거나 열면 기술이 바뀝니다.","上に振る":"위로 스윙","なし":"없음","ドライブ A":"드라이브 — A","カーブ D":"커브 — D","シュート W":"슈트 — W","スピード S":"스피드 — S","下に振る":"아래로 스윙","カット A/D":"커트 — A/D","サイドカット W":"사이드 커트 — W","ナックル S":"무회전 — S","トスして輪が重なる瞬間にもう一度（サーブは一人称視点）":"토스한 뒤 링이 겹칠 때 다시 탭하세요. 서브는 1인칭 시점으로 진행됩니다.","動かし方":"조작 방법","打つ瞬間に上へ振る":"타격 순간 위로 스윙","速く深く・上回転寄り / 下へ":"빠르고 깊은 상회전 / 아래로 스윙하면","遅く浅く・下回転寄り / 右へ・左へ":"느리고 짧은 하회전 / 오른쪽 또는 왼쪽으로 스윙하면","その向きに曲がる":"해당 방향으로 공이 휘어집니다.","ノーマル（上に振る":"기본 (위로 스윙하면","ロング / 下に振る":"롱 / 아래로 스윙하면","ショート）":"숏)","横回転（左 / 右）":"횡회전 (왼쪽 / 오른쪽)","ロング / 下回転":"롱 / 하회전","ロング横回転":"롱 횡회전","下横回転":"하회전+횡회전","🏆 優勝":"🏆 우승","🔒 未開放":"🔒 잠김"," / 6 勝":" / 6승","国を変更":"국가 변경","決勝に再挑戦":"결승 재도전","初心者におすすめ！<br>気軽に楽しめます":"초보자에게 추천!<br>가볍게 즐겨보세요.","標準的な難易度！<br>バランスの取れた戦い":"표준 난이도!<br>균형 잡힌 경기입니다.","なかなか手強い！<br>本気の勝負です":"만만치 않습니다!<br>진지한 승부를 펼쳐보세요.","強敵との戦い！<br>高度な打ち分けが必要":"강력한 상대입니다!<br>다양한 기술이 필요합니다.","最強の相手に挑戦！<br>究極の戦い":"최강의 상대에게 도전하세요!<br>궁극의 승부입니다.","上回転":"상회전","左横回転":"왼쪽 횡회전","右横回転":"오른쪽 횡회전","遅い":"느림","普通":"보통","速い":"빠름","フォア側（左）":"포핸드 쪽 (왼쪽)","中央":"중앙","バック側（右）":"백핸드 쪽 (오른쪽)","2試合プレイすると":"경기를 2회 플레이하면","勝率の推移が表示されます":"승률 변화가 표시됩니다.","初勝利":"첫 승리","5連勝":"5연승","20勝":"20승","スマッシュ10回":"스매시 10회","ドライブ25回":"드라이브 25회","カット10回":"커트 10회","大会優勝":"대회 우승","世界制覇":"세계 챔피언","プラチナ":"플래티넘","ゴールド":"골드","シルバー":"실버","ブロンズ":"브론즈","プレイヤー情報":"선수 정보","総合成績":"종합 성적","🌸 コード成功！ midoridori ラケットを手に入れた！ 装備しました":"🌸 코드 성공! midoridori 라켓을 획득하고 장착했습니다.","🌸 入手済みです。装備しました":"🌸 이미 획득한 라켓입니다. 장착했습니다.","名前を入力してね":"이름을 입력하세요.","選択したカテゴリーのランキング・対戦相手が適用されます。":"선택한 카테고리에 맞는 랭킹과 상대가 적용됩니다.","登録が終わったらホーム画面へ進みます。":"등록을 마치면 홈 화면으로 이동합니다.","表示する言語を選択してください":"표시할 언어를 선택하세요.","高":"높음","軽量":"낮음","斜め":"대각선","正面":"정면","言語":"언어","設定":"설정","音":"사운드","画質":"그래픽","視点":"시점","ゴール後のリプレイ":"포인트 종료 후 리플레이","試合をやめる":"경기 종료","再開":"재개","勝利":"승리","世界":"세계 랭킹","位":"위"}};
+for(const [k,v] of Object.entries(COMPLETE_WORDS))Object.assign(WORDS[k]||(WORDS[k]={}),v);
+const EN_FALLBACK={'マウスや指でラケットを動かし、点線の先のリングに合わせて打ちます。':'Move the racket with your mouse or finger. Hit when the marker aligns with the ring.','表示する言語を選択してください':'Choose your display language','所属国を選ぶ':'Select country','大会に挑戦する':'Compete in tournaments','ラケットなどを変更':'Customize your gear','難易度を選んで試合を始める':'Choose a difficulty and start a match','コードが違います':'Invalid code','コードを入力':'Enter code','試合開始！':'START MATCH!','操作方法':'CONTROLS','データ初期化':'RESET DATA','打球の記録':'SHOT STATS','実績':'ACHIEVEMENTS','試合数':'Matches','勝利数':'Wins','敗北数':'Losses','勝率':'Win rate','最高連勝':'Best streak','大会優勝':'Tournament wins','次の試合':'NEXT MATCH','サーブを選択':'SELECT SERVE','所属国を選択':'SELECT COUNTRY','CPU難易度':'CPU DIFFICULTY','試合形式':'MATCH FORMAT','再戦':'REMATCH','ホーム':'HOME','未開放':'LOCKED','勝利':'WIN','指で打つ':'Touch to hit','マウスで打つ':'Move mouse to hit','タップでスキップ':'Tap to skip','言語を選択してください':'Choose a language','選択したカテゴリーのランキング・対戦相手が適用されます。':'Rankings and opponents will match your category.','登録が終わったらホーム画面へ進みます。':'Continue to Home after registration.'};
+const SHOT_UI_WORDS={"zh-CN":{"SMASH":"扣杀","DRIVE":"弧圈球","SIDE SPIN":"侧旋","SHOT":"击球","SERVE":"发球"},"ko":{"SMASH":"스매시","DRIVE":"드라이브","SIDE SPIN":"횡회전","SHOT":"타구","SERVE":"서브"}};for(const [k,v] of Object.entries(SHOT_UI_WORDS))Object.assign(WORDS[k],v);
+const ENGLISH_UI_WORDS={"zh-CN":{"midoridori ラケット入手済み（カスタマイズで装備・色切替）":"已获得 midoridori 球拍（可在自定义界面装备并更换颜色）","QUICK<br>MATCH":"快速对战","WORLD<br>TOUR":"世界巡回赛","WORLD TOUR":"世界巡回赛","CUSTOMIZE":"自定义","RECORDS":"战绩","PAUSE":"暂停","RALLY!":"回合！","MATCH POINT":"赛点","MISS":"未击中","NET IN!":"擦网！","NICE SHOT!":"好球！","NICE!":"漂亮！","OFF":"关闭","ON":"开启","POINT!":"得分！","SET POINT":"局点","SIDE SPIN":"侧旋","SMASH!":"扣杀！","DRIVE!":"弧圈球！","CUT":"削球","LOB":"高吊球","Player":"玩家","YOU":"你","CPU":"电脑","SHOT":"击球","PERFECT":"完美","WIN!":"胜利！","LOSE":"失败","RALLY":"回合"},"ko":{"midoridori ラケット入手済み（カスタマイズで装備・色切替）":"midoridori 라켓 획득 완료 (커스터마이즈에서 장착 및 색상 변경)","QUICK<br>MATCH":"빠른 대전","WORLD<br>TOUR":"월드 투어","WORLD TOUR":"월드 투어","CUSTOMIZE":"커스터마이즈","RECORDS":"전적","PAUSE":"일시정지","RALLY!":"랠리!","MATCH POINT":"매치 포인트","MISS":"놓침","NET IN!":"네트 인!","NICE SHOT!":"나이스 샷!","NICE!":"좋아요!","OFF":"꺼짐","ON":"켜짐","POINT!":"포인트!","SET POINT":"세트 포인트","SIDE SPIN":"횡회전","SMASH!":"스매시!","DRIVE!":"드라이브!","CUT":"커트","LOB":"로브","Player":"플레이어","YOU":"나","CPU":"CPU","SHOT":"타구","PERFECT":"완벽!","WIN!":"승리!","LOSE":"패배","RALLY":"랠리"}};for(const [k,v] of Object.entries(ENGLISH_UI_WORDS))Object.assign(WORDS[k],v);
+const RUNTIME_WORDS={"en":{"日本語":"Japanese","midoridori ラケット入手済み（カスタマイズで装備・色切替）":"midoridori racket unlocked (equip and change its color in Customize)","ラリー":"Rally","対戦設定":"MATCH SETTINGS","難易度を選択してください":"Choose a difficulty","戦績":"RECORDS","勝率の推移":"Win Rate History","よく使うラバー":"Favorite Rubber","ランク":"Rank","カスタマイズ":"CUSTOMIZE","プレビュー":"PREVIEW","ラバー":"RUBBER","ラケット色":"Racket Color","卓球台の色":"Table Color","色の変更は性能に影響しません":"Color changes do not affect performance.","会場の色（フリー）":"Venue color (Free Match)","もう一度押すと初期化":"Press again to reset","指で打つ":"Touch to hit","マウスで打つ":"Move mouse to hit"},"zh-CN":{"日本語":"日语","横回転":"侧旋","ラリー":"回合","対戦設定":"对战设置","難易度を選択してください":"请选择难度","戦績":"战绩","勝率の推移":"胜率变化","よく使うラバー":"常用胶皮","ランク":"等级","カスタマイズ":"自定义","プレビュー":"预览","ラバー":"胶皮","ラケット色":"球拍颜色","卓球台の色":"球台颜色","色の変更は性能に影響しません":"颜色不会影响性能。","会場の色（フリー）":"场馆颜色（自由比赛）","もう一度押すと初期化":"再次点击即可重置","指で打つ":"触屏击球","マウスで打つ":"移动鼠标击球","マウスや指でラケットを動かし、点線の先のリングに合わせて打ちます。":"用鼠标或手指移动球拍，在虚线末端的圆环对齐时击球。"},"ko":{"日本語":"일본어","横回転":"횡회전","ラリー":"랠리","対戦設定":"대전 설정","難易度を選択してください":"난이도를 선택하세요","戦績":"전적","勝率の推移":"승률 변화","よく使うラバー":"자주 사용하는 러버","ランク":"랭크","カスタマイズ":"커스터마이즈","プレビュー":"미리 보기","ラバー":"러버","ラケット色":"라켓 색상","卓球台の色":"탁구대 색상","色の変更は性能に影響しません":"색상 변경은 성능에 영향을 주지 않습니다.","会場の色（フリー）":"경기장 색상 (자유 경기)","もう一度押すと初期化":"한 번 더 누르면 초기화됩니다","指で打つ":"터치하여 타격","マウスで打つ":"마우스를 움직여 타격","マウスや指でラケットを動かし、点線の先のリングに合わせて打ちます。":"마우스나 손가락으로 라켓을 움직이고 점선 끝의 링이 겹칠 때 타격하세요."}};for(const [k,v] of Object.entries(RUNTIME_WORDS))Object.assign(WORDS[k],v);
+const LANGUAGE_FOOTER_WORDS={"en":{"4言語対応":"4 LANGUAGES AVAILABLE"},"zh-CN":{"4言語対応":"支持 4 种语言"},"ko":{"4言語対応":"4개 언어 지원"}};for(const [k,v] of Object.entries(LANGUAGE_FOOTER_WORDS))Object.assign(WORDS[k],v);
+const FIXED_UI_TEXT={ja:{replay:'リプレイ',slow:'スロー ×0.3',skip:'タップでスキップ',pause:'一時停止'},en:{replay:'REPLAY',slow:'SLOW ×0.3',skip:'Tap to skip',pause:'Pause'},'zh-CN':{replay:'回放',slow:'慢放 ×0.3',skip:'点击跳过',pause:'暂停'},ko:{replay:'리플레이',slow:'슬로 모션 ×0.3',skip:'탭하여 건너뛰기',pause:'일시정지'}};function applyStaticLanguage(){const d=FIXED_UI_TEXT[S.lang]||FIXED_UI_TEXT.ja;const put=(id,v)=>{const e=$(id);if(e)e.textContent=v};put('replayText',d.replay);put('replaySlow',d.slow);put('replaySkip',d.skip);const p=$('pz');if(p)p.setAttribute('aria-label',d.pause);}
+function trText(s){if(!S.lang||S.lang==='ja')return s;const d=WORDS[S.lang]||{};const keys=Object.keys(d).filter(k=>k).sort((a,b)=>b.length-a.length);if(!keys.length)return s;const esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const rx=new RegExp(keys.map(esc).join('|'),'g');return s.replace(rx,k=>d[k])}
+let langReturn='showTitle()';function langSelect(ret){langReturn=ret||'showTitle()';ui(`<section class="lang-shell"><div class="lang-head"><div class="lang-mark">🌐</div><div><div class="lang-kicker">${trText("設定")}</div><h1>${trText("言語を選択")}</h1><p>${trText("表示する言語を選択してください")}</p></div></div><div class="lang-grid">${LANGS.map(([k,f,n])=>`<button class="lang-option ${S.lang===k?'selected':''}" onclick="setLanguage('${k}')"><span class="lang-flag">${f}</span><span class="lang-name">${n}</span><span class="lang-check">${S.lang===k?'✓':''}</span></button>`).join('')}</div><div class="lang-foot"><button class="lang-back" onclick="langBack()">← ${trText('戻る')}</button><span>${trText('4言語対応')}</span></div></section>`,'end')}
+function langBack(){if(langReturn==='setg()')setg();else if(langReturn==='home()')home();else showTitle()}
+applyStaticLanguage();
+function setLanguage(k){S.lang=['ja','en','zh-CN','ko'].includes(k)?k:'ja';document.documentElement.lang=S.lang;document.documentElement.dir='ltr';save();applyStaticLanguage();if(langReturn==='setg()')setg();else if(langReturn==='home()')home();else if(langReturn==='onboarding()')genderSelect();else showTitle()}
+
+const CT=[['🇯🇵','日本'],['🇺🇸','アメリカ'],['🇨🇳','中国'],['🇰🇷','韓国'],['🇩🇪','ドイツ'],['🇫🇷','フランス'],['🇧🇷','ブラジル'],['🇬🇧','イギリス'],['🇸🇪','スウェーデン'],['🇮🇳','インド'],['🇦🇺','オーストラリア'],['🇪🇬','エジプト']];
+const TN=['東京','ロンドン','ニューヨーク','リオ','シドニー','カイロ'],TP=[[.17,.28],[.5,.28],[.83,.28],[.17,.72],[.5,.72],[.83,.72]];
+const TH=[{fl:0xa82232,ac:'#2636a8'},{fl:0xb32448,ac:'#3a2a9c'},{fl:0xc23030,ac:'#17489c'},{fl:0x0f7a63,ac:'#5a2a9c'},{fl:0x1f4fa8,ac:'#a02048'},{fl:0xb8551f,ac:'#202a7a'}];
+const NM=['Kai','Mia','Leo','Yuna','Ivan','Sara','Zed','Lena','Omar','Nina','Hugo','Ayla'];
+const opp=i=>({name:NM[(i*5)%12],flag:CT[(i*7+3)%12][0],col:'hsl('+(i*47%360)+',80%,55%)',rank:Math.max(1,60-i),L:.08+.87*i/35});
+/* ---------- three ---------- */
+const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.05,60);let base=52;
+function rs(){R.setPixelRatio(Math.min(devicePixelRatio,S.hq?2:1));R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;base=cam.aspect<1?72:52}
+addEventListener('resize',rs);rs();
+const gm=new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.LuminanceFormat);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
+const toon=c=>new THREE.MeshToonMaterial({color:c,gradientMap:gm});
+sc.add(new THREE.HemisphereLight(0xffffff,0x555a70,.55));
+const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(2,5,3);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:12});sc.add(dl);
+const fl=new THREE.PointLight(0xffffff,0,6);sc.add(fl);
+/* 体育館の照明: 台の真上のスポットライト + 天井の発光パネル */
+{const sp0=new THREE.SpotLight(0xfff4e0,.3,14,.75,.55);sp0.position.set(0,5,0);sp0.target.position.set(0,.76,0);sc.add(sp0,sp0.target);
+ [-1.6,0,1.6].forEach(z=>{const l=new THREE.Mesh(new THREE.BoxGeometry(1.6,.05,.5),new THREE.MeshBasicMaterial({color:0xfffbe8}));l.position.set(0,4.8,z);sc.add(l)})}
+const TY=.76,G=9.8,BR=.04,NT=TY+.1525,H=1/120,TS=.85;
+const tb=new THREE.Group();sc.add(tb);
+const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;tb.add(o);return o};
+const tt=bx(1.525,.06,2.74,toon(0x1546bd),0,TY-.03,0),wm=new THREE.MeshBasicMaterial({color:0xffffff});
+bx(.012,.002,2.74,wm,0,TY+.001,0);bx(.012,.002,2.74,wm,.756,TY+.001,0);bx(.012,.002,2.74,wm,-.756,TY+.001,0);bx(1.525,.002,.012,wm,0,TY+.001,1.364);bx(1.525,.002,.012,wm,0,TY+.001,-1.364);
+[[-.7,-1.2],[.7,-1.2],[-.7,1.2],[.7,1.2]].forEach(p=>bx(.06,TY-.06,.06,toon(0x333344),p[0],(TY-.06)/2,p[1]));
+const net=new THREE.Mesh(new THREE.PlaneGeometry(1.83,.1525),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,side:2}));net.position.set(0,TY+.076,0);tb.add(net);
+bx(1.83,.012,.012,wm,0,NT,0);[-.915,.915].forEach(x=>bx(.02,.18,.02,toon(0x222222),x,TY+.09,0));
+const gradTex=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)};
+{const sh=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.7),new THREE.MeshBasicMaterial({map:gradTex('rgba(255,255,255,.14)','rgba(255,255,255,0)'),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(0,TY+.0035,-.3);tb.add(sh);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),new THREE.MeshBasicMaterial({map:gradTex('rgba(255,255,235,.16)','rgba(255,255,235,0)'),transparent:true,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.y=.006;sc.add(pool)}
+const bm=(()=>{/* 実物の卓球ボール: 継ぎ目(シーム)と★★★ロゴ入りのセルロイド調 */
+ const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#ff9a2a');g.addColorStop(.5,'#ffb04a');g.addColorStop(1,'#ff9a2a');x.fillStyle=g;x.fillRect(0,0,512,256);
+ for(let i=0;i<1800;i++){x.fillStyle='rgba('+(i%2?'255,255,255':'160,70,0')+','+(.03+Math.random()*.05)+')';x.fillRect(Math.random()*512,Math.random()*256,1.5,1.5)}
+ x.strokeStyle='rgba(150,70,0,.75)';x.lineWidth=2.2;x.beginPath();x.moveTo(0,128);x.lineTo(512,128);x.stroke();
+ x.fillStyle='rgba(120,50,0,.85)';x.textAlign='center';x.font='bold 40px sans-serif';x.fillText('★★★',128,108);x.font='italic bold 22px sans-serif';x.fillText('40+',128,172);x.fillText('40+',384,172);x.font='bold 40px sans-serif';x.fillText('★★★',384,108);
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;
+ const m=new THREE.Mesh(new THREE.SphereGeometry(BR,32,24),new THREE.MeshPhongMaterial({map:t,color:0xffffff,emissive:0x2a1200,specular:0xffe2b8,shininess:70}));m.castShadow=true;return m})();sc.add(bm);
+{const r2=new THREE.Mesh(new THREE.TorusGeometry(BR,.005,6,16),new THREE.MeshBasicMaterial({color:0x552200}));r2.rotation.y=Math.PI/2;bm.add(r2);const dot=new THREE.Mesh(new THREE.SphereGeometry(.009,6,6),new THREE.MeshBasicMaterial({color:0xffffff}));dot.position.set(0,0,BR);bm.add(dot)}
+const bsh=new THREE.Mesh(new THREE.CircleGeometry(.075,18),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.4,depthWrite:false}));bsh.rotation.x=-Math.PI/2;sc.add(bsh);
+const gh=[];for(let k=0;k<8;k++){const g=new THREE.Mesh(new THREE.SphereGeometry(BR*.95,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));sc.add(g);gh.push(g)}
+const TL=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6}));TL.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(48),3));TL.frustumCulled=false;sc.add(TL);const SH=new THREE.Mesh(new THREE.CircleGeometry(.05,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.4,depthWrite:false}));SH.rotation.x=-Math.PI/2;sc.add(SH);const PMk=new THREE.Mesh(new THREE.RingGeometry(.07,.084,32),new THREE.MeshBasicMaterial({color:0xffe14a,transparent:true,opacity:.45,depthTest:false}));PMk.renderOrder=9;PMk.visible=false;sc.add(PMk);const PM={on:0,x:0,y:1,z:1.2,t:1};var RYm=1.0,pl2=new THREE.Plane(new THREE.Vector3(0,1,0),-1);
+function predP(src,nb){const s={...src};let up=nb==0?1:0,px=s.x,py=s.y,pz=s.z;for(let k=0;k<600;k++){px=s.x;py=s.y;pz=s.z;const v0=s.vy;step(s,H,1);if(s.vz<0||s.z>=1.4){px=s.x;py=s.y;pz=s.z;break}if(v0<0&&s.vy>0){if(nb--<=0)break;up=1}
+ /* 短い球は台より下に落ちる前に拾う */
+ if(up&&s.vy<0&&s.y<TY+.07&&s.z>0){px=s.x;py=s.y;pz=s.z;break}}PM.x=cl(px,-1.5,1.5);PM.y=cl(py,.4,1.7);PM.z=cl(pz,.1,1.75)}
+/* 球の通り道: srcから打つ位置までを点にする。戻り値はラケットの奥行き */
+const PN=140,PATH=new THREE.InstancedMesh(new THREE.SphereGeometry(.016,8,6),new THREE.MeshBasicMaterial({color:0xffe14a,transparent:true,opacity:.5,depthWrite:false,depthTest:false}),PN),pd=new THREE.Object3D();PATH.frustumCulled=false;PATH.renderOrder=8;PATH.count=0;sc.add(PATH);
+function mark(src,nb){predP(src,nb);const mz=PM.z<1.4?cl(PM.z-.08,.12,RHOME):RHOME,q={...src};let n=0;for(let k=0;k<600&&q.z<mz-.15&&q.vz>0&&q.y>.2;k++){if(k%4==0&&n<PN){pd.position.set(q.x,q.y,q.z);pd.updateMatrix();PATH.setMatrixAt(n++,pd.matrix)}step(q,H,1)}if(q.z>=mz-.15){PM.x=q.x;PM.y=q.y;PM.z=q.z}PATH.count=n;PATH.instanceMatrix.needsUpdate=true;PM.on=1;return mz}
+/* 相手が打つ前の予測: 自分の球が相手に届く位置を読み、決めておいた返球をそこから打つ */
+function preview(){const s={...B};let hz=C.hz,nb=Math.max(0,(serving?2:1)-bs.length),ok=0;for(let k=0;k<600&&(s.z>hz||!ok);k++){const px=s.x,py=s.y,pz=s.z,v0=s.vy;step(s,H,1);if(s.vz>0||s.y<.2)return;if(v0<0&&s.vy>0){if(nb--<=0){if(!ok)return;s.x=px;s.y=py;s.z=pz;break}if(s.z<0&&s.y>TY)ok=1}}
+ if(!ok)return;const p=cpp(M.L),st=Math.hypot(C.e.x,C.e.y)*p.fm>.12+.1*(1-Math.min(M.L,1))||s.y<TY+.05;const ty=cpuShot(s,st);C.next=cpuForm(C.kind,s.wy);if(s.vz>0)mark(s,1)}
+function mkR(col){const g=new THREE.Group(),f=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.02,24),toon(col));f.rotation.x=Math.PI/2;f.position.z=-.012;f.castShadow=true;g.add(f);
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.132,.132,.014,24),toon(0x222222));b.rotation.x=Math.PI/2;b.position.z=.008;g.add(b);
+ const h=new THREE.Mesh(new THREE.BoxGeometry(.03,.09,.02),toon(0xd2a066));h.position.y=-.15;g.add(h);g.userData.f=f;sc.add(g);return g}
+const PR=mkR(S.rc),CR=mkR('#888');
+/* 自分のラケットは色のある面をこちらに向ける */
+PR.userData.f.position.z=.009;PR.children[1].position.z=-.012;CR.rotation.y=Math.PI;
+/* ---- midoridori ラケット（桜柄テクスチャ）---- */
+const TEXM=[null,null];
+function midoCanvas(k){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),red=k==0,
+ base=red?'#d3101f':'#171021',fl=red?'rgba(255,125,145,.62)':'rgba(125,85,205,.72)',tx=red?'rgba(255,175,190,.95)':'rgba(185,155,255,.95)';
+ x.fillStyle=base;x.fillRect(0,0,512,512);
+ x.save();x.translate(256,256);x.rotate(-Math.PI/2);x.translate(-256,-256); /* 面のUVが横倒しなので回しておく */
+ const flower=(px,py,r,a)=>{x.save();x.translate(px,py);x.rotate(a);x.fillStyle=fl;for(let i=0;i<5;i++){x.rotate(Math.PI*2/5);x.beginPath();x.ellipse(0,-r*.55,r*.4,r*.58,0,0,7);x.fill()}x.fillStyle=tx;x.globalAlpha=.7;x.beginPath();x.arc(0,0,r*.12,0,7);x.fill();x.restore()};
+ const spots=red?[[130,120,44,.3],[80,215,32,1],[225,70,26,.7],[395,395,38,.2],[440,330,26,1.1],[330,445,24,.5]]:[[140,125,44,.4],[85,225,32,.9],[240,75,24,.2],[390,390,40,.6],[440,320,26,.1],[320,440,26,1]];
+ spots.forEach(s=>flower(...s));
+ x.save();x.translate(256,270);x.rotate(-.2);x.fillStyle=tx;x.font='italic 700 84px "Segoe Script","Brush Script MT","Snell Roundhand",cursive,serif';x.textAlign='center';x.fillText('midoridori',0,0);
+ x.strokeStyle=tx;x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(-190,40);x.quadraticCurveTo(0,0,200,-30);x.stroke();x.restore();
+ x.restore();
+ const g=x.createRadialGradient(256,256,60,256,256,300);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=g;x.fillRect(0,0,512,512);
+ return c}
+function applyRk(){const f=PR.userData.f,k=S.mido&&S.rb>=4?S.rb-4:-1;
+ if(k>=0){if(!TEXM[k]){const t=new THREE.CanvasTexture(midoCanvas(k));t.anisotropy=4;TEXM[k]=t}if(f.userData.mk!==k){const m=toon(0xffffff);m.map=TEXM[k];m.needsUpdate=true;f.material=m;f.userData.mk=k}}
+ else{if(f.userData.mk!=null){f.material=toon(S.rc);f.userData.mk=null}else f.material.color.set(S.rc)}}
+applyRk();
+
+let crowd=null,crE=0;const dum=new THREE.Object3D();
+function crowdBuild(th){const N=420,bi=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.12,.26,6),new THREE.MeshToonMaterial({color:0xffffff,gradientMap:gm}),N),hi=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshToonMaterial({color:0xffffff,gradientMap:gm}),N),sp=[],c=new THREE.Color(),sk=[0xffe0bd,0xf1c27d,0xc68642,0x8d5524,0xffdbac],col=[0xb8243c,0x2a3f9a,0xd8dcec,0x20263f,0x7a2032];
+ for(let i=0;i<N;i++){const row=i%5,y=.28+row*.42,d=row*.75,side=i%3;let x,z;if(side==0){x=rnd(-7,7);z=-7.6-d}else{x=(side==1?-1:1)*(6.6+d);z=rnd(-8,4)}sp.push({x,y,z,ph:rnd(0,6.28),f:rnd(2,4)});
+  bi.setColorAt(i,c.set(col[(i*7)%5]));hi.setColorAt(i,c.set(sk[i%5]).multiplyScalar(.7))}
+ bi.instanceColor.needsUpdate=hi.instanceColor.needsUpdate=true;env.add(bi,hi);crowd={bi,hi,sp}}
+function crowdUp(t,dt){crE*=Math.exp(-dt*1.2);if(!crowd)return;const {bi,hi,sp}=crowd;for(let i=0;i<sp.length;i++){const o=sp[i],y=o.y+Math.abs(Math.sin(t*.001*o.f*(1+crE*1.5)+o.ph))*(.015+.16*crE);dum.position.set(o.x,y+.13,o.z);dum.updateMatrix();bi.setMatrixAt(i,dum.matrix);dum.position.y=y+.34;dum.updateMatrix();hi.setMatrixAt(i,dum.matrix)}bi.instanceMatrix.needsUpdate=hi.instanceMatrix.needsUpdate=true}
+/* 観客席・看板・天井照明・吊り下げスコアボードのあるアリーナ */
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+const bdC=document.createElement('canvas');bdC.width=512;bdC.height=288;const bdT=new THREE.CanvasTexture(bdC);
+function boardDraw(){const x=bdC.getContext('2d'),g=x.createLinearGradient(0,0,512,288);g.addColorStop(0,'#1a3fbf');g.addColorStop(.5,'#081550');g.addColorStop(1,'#a81e46');x.fillStyle=g;x.fillRect(0,0,512,288);x.fillStyle='#fff';x.textAlign='center';x.font='italic 900 46px sans-serif';x.fillText('TABLE TENNIS',256,66);x.font='900 150px sans-serif';let sc0='0 - 0';try{if(run)sc0=ps+' - '+cs}catch(e){}x.fillText(sc0,256,228);bdT.needsUpdate=true}
+let env;function buildEnv(th){if(env)sc.remove(env);env=new THREE.Group();sc.add(env);sc.background=new THREE.Color(0x070a18);sc.fog=new THREE.Fog(0x070a18,13,30);
+ const flat=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o)),add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;env.add(o);return o},box=(w,h,d,m,x,y,z,ry)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,ry);
+ const f=add(new THREE.PlaneGeometry(40,40),toon(th.fl),0,0,0);f.rotation.x=-Math.PI/2;f.receiveShadow=true;
+ // 看板
+ const ad=tex(512,128,x=>{x.fillStyle=th.ac;x.fillRect(0,0,512,128);x.fillStyle='rgba(255,255,255,.1)';x.beginPath();x.moveTo(330,0);x.lineTo(430,0);x.lineTo(360,128);x.lineTo(260,128);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(72,54,30,0,7);x.fill();x.save();x.translate(58,72);x.rotate(.75);x.fillRect(-7,0,14,38);x.restore();x.font='italic 900 44px sans-serif';x.textBaseline='middle';x.fillText('TABLE TENNIS',124,66)}),am=new THREE.MeshBasicMaterial({map:ad});
+ const panel=(x,z,ry)=>add(new THREE.PlaneGeometry(1.95,.5),am,x,.3,z,ry);
+ for(let i=-2;i<=2;i++)panel(i*2,-6,0);for(let i=0;i<5;i++){panel(-4.9,-4.8+i*2,Math.PI/2);panel(4.9,-4.8+i*2,-Math.PI/2)}
+ // スタンドと客席の帯
+ for(let r=0;r<6;r++){const y=.2+r*.42,d=r*.75,m=flat(r%2?0x1a1f38:0x141830);box(17+d*2,.42,.75,m,0,y,-7.6-d);box(.75,.42,15,m,-6.6-d,y,-.5);box(.75,.42,15,m,6.6+d,y,-.5)}
+ box(20,.14,.05,flat(0x6d3cff),0,2.85,-11.5);
+ // 天井のトラスとライト
+ const tm=flat(0x2b3150),lm=flat(0xf2f7ff,{fog:false});for(let i=0;i<5;i++){const z=-2-i*2.6;box(18,.07,.07,tm,0,5,z);for(let x=-8;x<=8;x+=1.6)box(.035,.035,2.6,tm,x,5,z-1.3)}
+ for(let x=-9;x<=9;x+=1.5){add(new THREE.SphereGeometry(.09,8,6),lm,x,3.95-Math.abs(x)*.02,-12);add(new THREE.SphereGeometry(.07,8,6),lm,x+.3,3.6-Math.abs(x)*.02,-11.9)}
+ // 吊り下げスコアボード
+ boardDraw();const bm2=new THREE.MeshBasicMaterial({map:bdT,fog:false}),dk=flat(0x10142a);add(new THREE.BoxGeometry(1.9,1.07,1.2),[dk,dk,dk,dk,bm2,dk],0,2.95,-7.6);box(2.05,.07,1.3,lm,0,2.38,-7.6);box(.05,1.6,.05,tm,-.7,4.3,-7.6);box(.05,1.6,.05,tm,.7,4.3,-7.6);
+ crowdBuild(th)}
+buildEnv(TH[0]);
+/* ---------- audio ---------- */
+let AC;const aud=()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}};
+function snd(f,d,ty,v,f2){if(!S.snd||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2||f,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}
+/* ---------- physics ---------- */
+const RZ=1.6,B={x:0,y:1,z:1.5,vx:0,vy:0,vz:0,wx:0,wy:0,wz:0,pz:1.5},P={x:0,y:1,vx:0,vy:0,jump:1},C={x:0,y:1,tg:{x:0,y:1},rc:0,pt:0,pi:.08,hz:-1,vx:0,vy:0,sw:0,sws:0,bk:0,side:1,coin:1,r1:.5,r2:.5,sa:0,st:0,x0:0,y0:1,sv:{vx:0,vz:3},e:{x:0,y:0},spd:3,R:.2};
+const ptr={x:0,y:0},ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,0,1),-RZ),v3=new THREE.Vector3(),v1=new THREE.Vector3(),v2=new THREE.Vector3(),LK=new THREE.Vector3(0,.8,-.2);
+let M,ph='idle',run=0,paused=0,acc=0,ps=0,cs=0,srv=1,s0=1,hitBy=0,bs=[],serving=1,rally=0,mxr=0,shk=0,pun=0,Q=[],FX=[],lw=1,tcol=0xffffff,setP=0,setC=0,setNo=1,hist=[],hs=0;
+/* 球の物理(実球: 半径2cm・2.7g)。空気抵抗 Cd≈0.45、回転の揚力 CL≈0.6×回転比(上限0.45)、台の反発0.9・摩擦0.25 */
+const RR=.02,KA=.279,SPIN=3,KMH=8; /* 表示用: ゲーム内速度(m/s)×8 = km/h */
+function step(b,dt,m){b.pz=b.z;const py=b.y,v=Math.hypot(b.vx,b.vy,b.vz),om=Math.hypot(b.wx,b.wy,b.wz),k=.12*v,W=om>1?KA*Math.min(.6*om*RR/Math.max(v,.1),b.mc?1.2:.45)*v/om:0,fade=1-.12*dt;
+ const ax=-k*b.vx+W*(b.wy*b.vz-b.wz*b.vy),ay=-G-k*b.vy+W*(b.wz*b.vx-b.wx*b.vz),az=-k*b.vz+W*(b.wx*b.vy-b.wy*b.vx);
+ b.vx+=ax*dt;b.vy+=ay*dt;b.vz+=az*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.wx*=fade;b.wy*=fade;b.wz*=fade;if(!m)return;
+ if(b.vy<0&&py-BR>=TY&&b.y-BR<TY&&Math.abs(b.x)<.78&&Math.abs(b.z)<1.39){b.y=TY+BR;const jn=1.9*-b.vy;b.vy=-b.vy*.9;const ux=b.vx+b.wz*RR,uz=b.vz-b.wx*RR,g=Math.min(.4,.25*jn/Math.max(Math.hypot(ux,uz),.001)),dx=-g*ux,dz=-g*uz;b.vx+=dx;b.vz+=dz;b.wx-=1.5*dz/RR;b.wz+=1.5*dx/RR;if(m==2&&(Math.abs(b.x)>.735||Math.abs(b.z)>1.355)){b.vy*=.62;b.vx+=rnd(-1.8,1.8);b.vz*=rnd(.7,1.15);onEdge()}if(m==2&&b.mido&&b.z<0){b.mido=0;b.vz=cl(Math.abs(b.vz)*.4+1.3,1.7,3.2);b.vy=Math.max(b.vy,2.9);b.vx*=.4;b.wx*=-.25;pop('BACK SPIN!','#80d8ff');snd(1200,.2,'sine',.12,300)}if(m==2)onB(b.z<0?-1:1)}else if(Math.abs(b.x)<.7625+BR&&Math.abs(b.z)<1.37+BR&&b.y<TY+BR&&b.y>TY-.06-BR){const dB=b.y-(TY-.06-BR),dX=.7625+BR-Math.abs(b.x),dZ=1.37+BR-Math.abs(b.z),dT=TY+BR-b.y,mn=Math.min(dB,dX,dZ,dT);
+  if(mn==dT){b.y=TY+BR;if(b.vy<0)b.vy*=-.5}else if(mn==dB){b.y=TY-.06-BR;if(b.vy>0)b.vy*=-.5}else if(mn==dX){b.x=Math.sign(b.x)*(.7625+BR);b.vx*=-.5}else{b.z=Math.sign(b.z)*(1.37+BR);b.vz*=-.5}}
+ if(b.pz*b.z<0&&b.y-BR<NT&&b.y>TY-.05&&Math.abs(b.x)<.92){if(m==2&&b.y-BR>NT-.03&&Math.random()<.7){b.vz*=.5;b.vy=Math.abs(b.vy)*.5+.9;b.vx+=rnd(-.6,.6);onNet()}else{b.z=b.pz;b.vz*=-.25;b.vx*=.6;b.vy=Math.max(b.vy,0)*.5;if(m==2)snd(200,.08,'triangle',.1)}}
+ else if(m==2&&b.y<BR&&b.vy<0){b.y=BR;b.vy*=-.5;b.vx*=.9;b.vz*=.9;onF()}}
+function shoot(b,h,o){const d=-h,ty=TY+BR;let D=cl(o.D,.3,1.33),vm=o.vm,tx=cl(o.tx,-.7,.7),vx,vy;
+ for(let a=0;a<8;a++){const tz=d*D;let t=Math.abs(tz-b.z)/vm,yn=9;vy=.5*G*t+(ty-b.y)/t;vx=(tx-b.x)/t;
+  for(let i=0;i<10;i++){const s={x:b.x,y:b.y,z:b.z,vx,vy,vz:d*vm,wx:d*o.wx*SPIN,wy:o.wy*SPIN,wz:0,mc:o.mc};let q=0;yn=9;
+   for(let k=0;k<400;k++){step(s,H,0);q+=H;if(s.pz*s.z<0)yn=s.y;if(s.vy<0&&s.y<=ty)break}
+   vy+=(D-d*s.z)*G/(2*vm);vx+=(tx-s.x)/Math.max(q,.1)}
+  if(yn>NT+BR+.03)break;D=Math.min(1.33,D+.1);vm*=.88}
+ b.vx=vx;b.vy=vy;b.vz=d*vm;b.wx=d*o.wx*SPIN;b.wy=o.wy*SPIN;b.wz=0;b.mc=o.mc||0}
+/* ---------- rules ---------- */
+function onNet(){if(ph!='rally')return;pop('NET IN!','#fff');snd(300,.15,'triangle',.12,500);if(serving&&bs.length>=1){ph='point';pop('LET（やり直し）','#fff');Q0(1.2,nextServe)}}
+function onEdge(){if(ph!='rally')return;pop('EDGE!','#ffd740');snd(900,.06,'square',.1,400)}
+function onB(s){if(ph!='rally')return;snd(700,.04,'triangle',.08);const h=hitBy,need=serving?2:1;if(bs.length>=need){award(h);return}
+ const ex=serving&&bs.length==0?h:-h;if(s!=ex){award(-h);return}bs.push(s)}
+function onF(){if(ph!='rally')return;award(bs.length>=(serving?2:1)?hitBy:-hitBy)}
+const Q0=(t,f)=>Q.push({t,f});
+function award(w){if(ph!='rally')return;ph='point';lw=w;crE=Math.max(crE,w==1?1:.7);if(w==-1){B.x>0?W.r++:W.l++}
+ w==1?ps++:cs++;if(rally>mxr)mxr=rally;pop(w==1?'POINT!':'LOST',w==1?'#ffd740':'#ff8a80');snd(w==1?660:220,.3,'triangle',.15,w==1?990:150);hud();
+ Q0(.9,()=>startReplay(()=>{if(Math.max(ps,cs)>=11&&Math.abs(ps-cs)>=2)endSet();else nextServe()}))}
+function endSet(){const win=ps>cs,need=Math.ceil(M.bo/2);hist.push(ps+'-'+cs);win?setP++:setC++;
+ if(setP>=need||setC>=need)return endM();
+ pop(`第${setNo}セット ${win?'獲得！':'失う…'}  ${setP}-${setC}`,win?'#ffd740':'#ff8a80');setNo++;ps=cs=0;s0=-s0;rally=0;hud();Q0(2.2,nextServe)}
+function nextServe(){REC.length=0;LOG.length=0;B.mido=0;B.mc=0;CMD=null;svCam=0;PS.ty=CS.ty=null;tossing=0;sv=0;ph='serve';bs=[];serving=1;rally=0;hitBy=0;const n=ps+cs;srv=n>=20?(n%2?-s0:s0):(Math.floor(n/2)%2?-s0:s0);
+ if(Math.max(ps,cs)>=10&&ps!=cs){const nd=Math.ceil(M.bo/2),mp=ps>cs?setP+1>=nd:setC+1>=nd;pop((mp?'MATCH POINT':'SET POINT')+(ps>cs?'!':' (相手)'),'#ff4081')}
+ C.tg.x=0;C.tg.y=1;C.sa=0;C.bk=C.sw=C.sws=0;B.vx=B.vy=B.vz=B.wx=B.wy=B.wz=0;hud();
+ if(srv==-1){B.x=rnd(-.5,.5);B.y=1.3;B.z=-1.5;$('hint').textContent=trText('相手のサーブ');Q0(1,cpuServe)}
+ else $('hint').textContent=trText('クリックでトス→輪が重なる瞬間にもう一度  向き: なし=ノーマル A/D=横回転 W=ロング S=下回転');
+ const a=TL.geometry.attributes.position.array;for(let i=0;i<48;i+=3){a[i]=B.x;a[i+1]=B.y;a[i+2]=B.z}}
+var sv=0,W={l:0,r:0},RHOME=1.55,rz=1.55,cz=-1.6,v1x=new THREE.Vector3();const SVT0=[{n:'ノーマル',d:'安定した基本サーブ',vz:-3,vy:0,wx:-10},{n:'ロング',d:'速くて深い。奥を狙う',vz:-5,vy:-1.5,wx:-100},{n:'ショート',d:'ネット際に落とす短いサーブ',vz:-2.9,vy:-1.5,wx:0},{n:'下回転',d:'バックスピンで返しにくい',vz:-4,vy:-1.5,wx:130},{n:'横回転(右)',d:'右へ曲がる',vz:-3.8,vy:-.5,wx:-20,wy:-120},{n:'横回転(左)',d:'左へ曲がる',vz:-3.8,vy:-.5,wx:-20,wy:120},{n:'左ロング横',d:'速く深く左へ曲がる',vz:-5,vy:-1.5,wx:-60,wy:100},{n:'右ロング横',d:'速く深く右へ曲がる',vz:-5,vy:-1.5,wx:-60,wy:-100},{n:'下横回転(左)',d:'下回転+左へ曲がる',vz:-3.8,vy:-1.2,wx:90,wy:100},{n:'下横回転(右)',d:'下回転+右へ曲がる',vz:-3.8,vy:-1.2,wx:90,wy:-100}];
+const SVT=SVT0.map(t=>({...t,wx:t.wx*3,wy:(t.wy||0)*3}));
+function launch(){const t=SVT[S.sv|0]||SVT[0],lm=t.wy?.3:.7;B.vx=cl(P.vx*.12,-lm,lm);B.vy=t.vy;B.vz=t.vz;B.wx=t.wx;B.wy=t.wy||0;B.wz=0;hitBy=1;bs=[];serving=1;ph='rally';setCpu();snd(500,.08,'square',.1,300);$('hint').textContent=''}
+function trickServe(){const L=[['ショート',2.8,-60,0],['下回転',3.6,-260,0],['ロング',4.6,150,0],['横回転',3.5,45,240]],[nm,vz,wx,w]=L[Math.random()*4|0],wy=w*(Math.random()<.5?-1:1),vx=C.sv.vx*(wy?.4:1);
+ for(const vy of [0,-.5,.5,-1,1,-1.5,1.5,-2,-2.5,-3]){const s={x:B.x,y:1.3,z:B.z,vx,vy,vz,wx,wy,wz:0},zs=[];let net=9;for(let i=0;i<600&&zs.length<2&&s.y>.3;i++){const pv=s.vy,pz=s.z;step(s,H,1);if(pv<0&&s.vy>0&&s.y>TY)zs.push(s.z);if(pz*s.z<0&&s.vz>0)net=s.y}
+  if(zs.length==2&&zs[0]<-.1&&zs[1]>.1&&zs[1]<1.3&&net>NT+BR+.02){C.sv={vz,vx,vy,wx,wy};pop(nm+'サーブ','#ffab91');return}}}
+function cpuServe(){if(ph!='serve')return;const q=Math.min(M.L,1),px=P.x+P.vx*.1,tx=q<.3||Math.abs(px)<.15?rnd(-.5,.5):-Math.sign(px)*rnd(.2,.55),vz=rnd(2.9,3.5);
+ C.sv={vz,vx:cl((tx-B.x)/(2.2/vz),-1.3,1.3),vy:0,wx:30,wy:0};
+ if(M.sty==4||M.L>=.75)trickServe();C.side=C.sv.vx>=0?1:-1;C.sa=1;C.st=0;C.x0=C.x;C.y0=C.y;C.bk=1}
+function cpuServeHit(){B.y=1.3;B.vx=C.sv.vx;B.vy=C.sv.vy;B.vz=C.sv.vz;B.wx=C.sv.wx;B.wy=C.sv.wy;B.wz=0;{const f=cpuForm(B.wx<-90?'cut':B.wx>90?'drive':'n',B.wy);swing(CS,f[0],f[1])}hitBy=-1;bs=[];serving=1;ph='rally';C.sa=0;C.sw=1;snd(500,.08,'square',.1,300);$('hint').textContent=''}
+/* ---------- CPU AI ---------- */
+const RB=[{n:'裏ソフト',sp:1,v:1,d:'標準。回転もスピードもバランス型'},{n:'粘着',sp:1.4,v:.94,d:'回転が強くかかる。スピードはやや落ちる'},{n:'表ソフト',sp:.65,v:1.1,d:'回転は少なめ。球が速くて素直'},{n:'粒高',sp:0,v:.86,rev:1,d:'相手の回転を逆にして返す。変化球向き'},{n:'midoridori 紅',sp:2.3,v:1.06,mido:1,d:'桜柄・赤。回転えぐい／スマッシュ+150km/h／カット・ネット際の球が戻ってくる'},{n:'midoridori 紫',sp:2.3,v:1.06,mido:1,d:'桜柄・黒紫。性能は紅と同じ'}];
+const DFN=['かんたん','ふつう','むずかしい','つよい','最強'],DFL=[.2,.5,.75,.95,1.15],DFC=['#66bb6a','#42a5f5','#ffa726','#ef5350','#ab47bc'];
+function cpp(L){const q=Math.min(L,1),z=1-q;return{spd:(2.5+11*Math.pow(L,1.15))*.85,rc:Math.max(.04,.24-.2*q),pi:.035+.055*z,ex:.03+.28*Math.pow(z,1.6),ey:.02+.18*Math.pow(z,1.6),fm:.1+.6*z,R:.17+.035*Math.min(L,1.1),pm:.04+.2*z*z}}   // CPUの強さ: 足の速さ・反応・狙いのズレ・ミス率(最強でも約7%ミス)
+function planSide(){const L=M.L,px=P.x+P.vx*.12;let sd=Math.abs(px)<.18?C.coin:-Math.sign(px);if(L<.3&&C.r2<.6)sd=C.coin;if(L>.6&&C.r1<.18)sd=-sd;return sd}
+function setCpu(){const p=cpp(M.L);C.next=['n',1];C.rn=[0,1,2,3,4,5,6,7].map(()=>Math.random());C.rn.push(gs());C.coin=Math.random()<.5?-1:1;C.r1=Math.random();C.r2=Math.random();C.side=planSide();C.rc=p.rc;C.pi=p.pi;C.pt=0;C.hz=-.7-rnd(0,.5);C.e={x:gs()*2*p.ex,y:gs()*2*p.ey};if(serving){C.e.x*=.5;C.e.y*=.5;C.rc*=.7}}   // サーブレシーブは狙いのズレを半分に
+/* ボールの軌道を物理シミュレーションで先読みし、打つ位置(C.hz)での到達点へ向かう */
+function pred(){if(B.z>0)C.side=planSide();const p=cpp(M.L),hz=C.hz,s={x:B.x,y:B.y,z:B.z,vx:B.vx,vy:B.vy,vz:B.vz,wx:B.wx,wy:B.wy,wz:B.wz},f=cl((B.z-hz)/1.6,p.fm,1);let nb=Math.max(0,(serving?2:1)-bs.length),px=s.x,py=s.y;
+ for(let k=0;k<500;k++){px=s.x;py=s.y;const v0=s.vy;step(s,H,1);if(s.z<=hz||s.vz>0)break;if(v0<0&&s.vy>0){if(nb--<=0){s.x=px;s.y=py;C.hz=cl(Math.max(C.hz,s.z+.08),-1.2,-.5);break}}}   // 球が失速して2バウンドしそうなら、その手前で拾う
+ C.tg.x=cl(s.x+C.e.x*f,-1.5,1.5);C.tg.y=cl(s.y+C.e.y*f,.45,1.6)}
+function hits(){if(ph!='rally')return;const ok=bs.length>=(serving?2:1);
+ if(hitBy==-1&&B.vz>0&&ok&&B.z>.08&&B.z<1.8&&Math.hypot(B.x-P.x,B.y-P.y)<.29&&B.z-rz>-.15&&B.z-rz<.35&&(B.y>TY+.02||Math.abs(B.z)>1.4))playerHit();
+ else if(hitBy==1&&B.vz<0&&ok&&B.z<C.hz&&B.z>-1.85&&Math.hypot(B.x-C.x,B.y-C.y)<C.R&&Math.abs(B.z-cz)<.22&&(B.y>TY+.02||Math.abs(B.z)>1.4))cpuHit()}
+const SPD={y:0,c:0},REC=[],LOG=[],RP={on:0,n:0,t:0,t0:0,t1:0,i:0,sp:.3,cb:null,p:null,c:null,txt:''};let RT=0;
+const SHL={smash:'SMASH',drive:'DRIVE',cut:'CUT',lob:'LOB',side:'SIDE SPIN',n:'SHOT',serve:'SERVE'};
+function startReplay(cb){
+ if(S.rp===0||!run||REC.length<10){Q0(.5,cb);return}
+ const t1=REC[REC.length-1].t-.2,ln=LOG.length,ts=ln>=2?LOG[ln-2].t-.2:ln?LOG[ln-1].t-.25:t1-1.6,t0=Math.max(REC[0].t,ts,t1-4.5);if(t1-t0<.4){Q0(.5,cb);return}RP.sp=cl((t1-t0)/6,.3,.55);
+ RP.on=1;RP.n++;RP.t=RP.t0=t0;RP.t1=t1;RP.i=0;while(RP.i<REC.length-2&&REC[RP.i+1].t<t0)RP.i++;RP.cb=cb;RP.txt='';RP.p=RP.c=null;
+ $('rps').innerHTML='';$('rpl').style.display='block';$('spd').style.opacity=0;$('pop').classList.remove('go');$('hint').textContent=''}
+RP.end=function(){if(!RP.on)return;RP.on=0;$('rpl').style.display='none';spdRender();const f=RP.cb;RP.cb=null;if(f)f()};
+function replayTick(dt){RP.t+=dt*RP.sp;if(RP.t>=RP.t1){RP.end();return}
+ let i=RP.i;while(i<REC.length-2&&REC[i+1].t<=RP.t)i++;RP.i=i;const a=REC[i],b=REC[i+1]||a,u=b.t>a.t?cl((RP.t-a.t)/(b.t-a.t),0,1):0,L=(p,q)=>p.map((v,k)=>v+(q[k]-v)*u),bb=L(a.b,b.b);
+ B.x=bb[0];B.y=bb[1];B.z=B.pz=bb[2];B.vx=bb[3];B.vy=bb[4];B.vz=bb[5];B.wx=bb[6];B.wy=bb[7];B.wz=bb[8];RP.p=L(a.p,b.p);RP.c=L(a.c,b.c);
+ let e=null;for(const g of LOG)if(g.t<=RP.t+.01)e=g;
+ const txt=e?e.who+'|'+e.k:'';if(txt!=RP.txt){RP.txt=txt;$('rps').innerHTML=trText(e?`<span style="color:${e.k>=200?'#ff5252':e.who==1?'#ffd740':'#80d8ff'}"><small>${e.who==1?'YOU':'CPU'} ・ ${SHL[e.l]||'SHOT'}</small>${e.k}<span style="font-size:.38em;margin-left:.2em">km/h</span></span>`:'')}}
+function replayPose(){if(!RP.on||!RP.p)return;const p=RP.p,c=RP.c;PR.position.set(p[0],p[1],p[2]);PR.rotation.set(p[3],p[4],p[5]);CR.position.set(c[0],c[1],c[2]);CR.rotation.set(c[3],c[4],c[5])}
+function replayCam(v1,v2){const n=RP.n%4,bz=B.z;
+ if(n==3){v1.set(2.5,3.5,1.7);v2.set(B.x*.3,.7,bz*.5)}   // 右上から見下ろす
+ else if(n==0){v1.set(2.9,1.25,.1);v2.set(0,.85,bz*.55)}
+ else if(n==1){v1.set(-.4,1.9,-3.7);v2.set(B.x*.3,.8,.2)}
+ else{v1.set(-2.6,1.05,2.4);v2.set(B.x*.3,.85,bz*.45-.2)}}
+addEventListener('pointerdown',e=>{if(RP.on){e.stopPropagation();RP.end()}},true);addEventListener('keydown',e=>{if(RP.on&&!e.repeat){e.stopPropagation();RP.end()}},true);
+function spdRender(){const e=$('spd');if(!e)return;const f=(l,v,c)=>v?`<div style="color:${c}">${l} <b>${v}</b> km/h</div>`:'';e.innerHTML=trText(f('YOU',SPD.y,SPD.y>=200?'#ff5252':'#ffd740')+f('CPU',SPD.c,SPD.c>=200?'#ff5252':'#80d8ff'));e.style.opacity=e.innerHTML?.88:0}
+function showSpd(h,l){const k=Math.round(Math.hypot(B.vx,B.vy,B.vz)*KMH);SPD[h==1?'y':'c']=k;LOG.push({t:RT,who:h,k,l:l||'n'});spdRender()}
+function afterHit(h,ty,s){if(h==-1){B.mido=0;B.mc=0}showSpd(h,ty);hitBy=h;bs=[];serving=0;rally++;if(rally>mxr)mxr=rally;if(h==1){setCpu();if(S.sh[ty]!=null)S.sh[ty]++}fx(ty,s);if(rally%4==0)crE=Math.max(crE,.5);if(rally%10==0)pop(rally+' RALLY!','#ffd740');hud()}
+/* 打ち方の予約: クリック/キーで指定すると、次の打球がその打ち方になる */
+let CMD=null;
+const CMDS={drive:['ドライブ',{vm:9.5,D:1.05,wx:140,wy:0}],cut:['カット',{vm:5,D:.65,wx:-120,wy:0}],lob:['ロブ',{vm:3,D:1.2,wx:-20,wy:0}],smash:['スマッシュ',{vm:13.5,D:.95,wx:20,wy:0}],sl:['左カーブ',{vm:6.5,D:.95,wx:20,wy:80}],sr:['右カーブ',{vm:6.5,D:.95,wx:20,wy:-80}]};
+function arm(){}
+/* 打ち方テーブル: ラケットの向き(A/D/W/S)×振り方 */
+const TQ={
+ A:{up:['カーブドライブ','curve','side',7.8,1.0,100,90],down:['左サイドカット','cut','cut',4.8,.7,-110,80],smash:['スライドスマッシュ','smash','smash',12.5,.95,20,55],lob:['カーブロブ','lob','lob',3,1.2,-20,80],side:['チキータ','chiquita','side',6.5,.8,80,95],n:['フリック','flick','drive',7.5,.95,55,0]},
+ D:{up:['シュートドライブ','shoot','side',7.8,1.0,100,-90],down:['右サイドカット','cut','cut',4.8,.7,-110,-80],smash:['スライドスマッシュ','smash','smash',12.5,.95,20,-55],lob:['シュートロブ','lob','lob',3,1.2,-20,-80],side:['逆チキータ','chiquita','side',6.5,.8,80,-95],n:['ナックル','knuckle','n',5.8,.9,0,0]},
+ W:{up:['スピードドライブ','speed','drive',11,1.15,110,0],down:['ナックル','knuckle','n',5.8,.95,0,0],smash:['パワースマッシュ','smash','smash',14.5,.95,0,0],lob:['ループドライブ','loop','drive',4.8,1.1,185,0],side:['フリック','flick','drive',7.5,.95,55,0],n:['ブロック','block','n',4.8,.8,12,0]},
+ S:{up:['ロングツッツキ','push','cut',5,1.1,-95,0],down:['チョップ','chop','cut',4.4,1.1,-165,0],smash:null,lob:['ストップ','stop','cut',2.7,.38,-50,0],side:['ツッツキ','push','cut',3.8,.9,-95,0],n:['ツッツキ','push','cut',3.8,.9,-95,0]}
+};
+function pickTech(cls,ox,oy){const k=oy>0?'W':oy<0?'S':ox<0?'A':ox>0?'D':null;if(!k)return null;const r=TQ[k][cls];if(!r)return null;
+ const q={name:r[0],sw:r[1],ty:r[2],vm:r[3],D:r[4],wx:r[5],wy:r[6]};if(oy&&ox)q.wy+=-ox*70;return q}
+/* 打ち方ごとの振り: w=構え f=振り抜き [横,上下,前後,面の上下の傾き,手首のひねり] d=時間 */
+const SWG={n:{w:[.05,0,.07,.1,-.2],f:[-.08,.04,-.16,-.3,.3],d:.3},drive:{w:[.12,-.18,.1,-.2,-.7],f:[-.2,.28,-.24,-1,.8],d:.36},cut:{w:[.12,.24,.06,.25,-.7],f:[-.16,-.2,-.2,1.25,.7],d:.4},smash:{w:[.16,.34,.18,.7,-.9],f:[-.26,-.2,-.38,-1.35,1.1],d:.42},lob:{w:[0,-.22,.04,.5,0],f:[0,.36,-.06,.95,0],d:.5},side:{w:[-.24,0,.04,0,1.1],f:[.3,-.03,-.08,0,-1.3],d:.38},
+ stop:{w:[.02,.07,.02,.6,0],f:[0,-.03,-.1,.85,.1],d:.3},          // 面を開いて、そっと触る
+ push:{w:[.05,.12,.14,.75,-.4],f:[-.06,-.12,-.28,1.1,.4],d:.36},   // 面を開いて前下へ滑らせる
+ chop:{w:[.22,.36,.14,.3,-1],f:[-.22,-.34,-.14,1.4,1.1],d:.5},     // 高い位置から大きく切り下ろす
+ flick:{w:[.02,-.12,.02,.7,-.5],f:[-.08,.18,-.22,-.65,.8],d:.26},  // 手首だけで素早くはじく
+ chiquita:{w:[-.12,-.1,.06,0,1.9],f:[.22,.16,-.16,-.65,-1.3],d:.36},// 手首を巻き込んで横上へ
+ loop:{w:[.14,-.36,.14,0,-.9],f:[-.16,.44,-.1,-.95,1],d:.5},       // 低い所から真上へこすり上げる
+ speed:{w:[.2,-.08,.14,-.2,-.8],f:[-.3,.14,-.34,-.9,.9],d:.34},    // 前へ鋭く振り抜く
+ curve:{w:[.3,-.14,.1,-.1,-1.2],f:[-.32,.26,-.18,-.8,1.5],d:.42},  // 外側から巻くように
+ shoot:{w:[-.08,-.18,.08,-.1,1],f:[.28,.26,-.2,-.8,-1.3],d:.42},   // 逆側へこすり上げる
+ block:{w:[0,0,.02,-.3,0],f:[0,.01,-.07,-.4,0],d:.22},             // 面をかぶせて当てるだけ
+ knuckle:{w:[.07,.02,.09,.25,-.3],f:[-.05,-.02,-.17,.15,.1],d:.3}};// こすらず押し出す
+const PS={ty:null,t:0,m:1},CS={ty:null,t:0,m:1};
+function swing(o,ty,m){o.ty=ty;o.t=0;o.m=m||1}
+/* 打った直後: 振り抜いてから戻る */
+function follow(o){if(!o.ty)return[0,0,0,0,0];const a=SWG[o.ty],q=o.t/a.d;if(q>=1){o.ty=null;return[0,0,0,0,0]}const k=q<.4?Math.sin(q/.4*Math.PI/2):.5+.5*Math.cos((q-.4)/.6*Math.PI);return a.f.map((v,i)=>v*k*(i==0||i==4?o.m:1))}
+/* 打つ前: 球が近づくと構え、当たる瞬間に向けて戻す */
+function windup(){if(ph!='rally'||hitBy!=-1||B.vz<=0||PS.ty)return[0,0,0,0,0];const d=rz-B.z,k=d>.65?cl((1.9-d)/1.1,0,1):cl((d-.15)/.5,0,1),p=pickTech('n',aim(),tilt()),ty=p?p.sw:'n';return SWG[ty].w.map((v,i)=>v*k)}
+/* 相手の打ち方: 回転から種類を決め、打つ前は構え、当たる瞬間に向けて振り出す */
+const cpuForm=(k,wy)=>{if(Math.abs(wy)>120&&(k=='n'||k=='drive'))k='side';return[SWG[k]?k:'n',(k=='side'||k=='chiquita')&&wy>0?-1:1]};
+function cpuWind(){let f,k;if(C.sa){const u=cl(C.st/.85,0,1);f=cpuForm(C.sv.wx<-90?'cut':C.sv.wx>90?'drive':'n',C.sv.wy);k=u<.65?u/.65:1-(u-.65)/.35}
+ else if(ph=='rally'&&hitBy==1&&B.vz<0&&!CS.ty){const d=B.z-C.hz;f=C.next;k=d>.8?cl((2.4-d)/1.6,0,1):cl(d/.8,0,1)}else return[0,0,0,0,0];
+ return SWG[f[0]].w.map((v,i)=>v*k*(i==0||i==4?f[1]:1))}
+/* ラケットの向き: A/Dを押している間だけ左右を向く。離すと正面 */
+const AK={KeyA:0,KeyD:0,KeyW:0,KeyS:0};let AR=0,TLR=0;const aim=()=>AK.KeyD-AK.KeyA,tilt=()=>AK.KeyW-AK.KeyS;
+addEventListener('keydown',e=>{if(e.code in AK)AK[e.code]=1});addEventListener('keyup',e=>{if(e.code in AK)AK[e.code]=0});addEventListener('blur',()=>{AK.KeyA=AK.KeyD=AK.KeyW=AK.KeyS=0});
+function playerHit(){const dx=B.x-P.x,dy=B.y-P.y,vx=P.vx,vy=P.vy,s=Math.hypot(vx,vy),off=Math.hypot(dx,dy)*.6,hi=B.y>TY+.28;let ty='n',o={tx:vx*.1+dx*1.5,D:cl(.6+s*.05+Math.max(vy,0)*.02,.6,1.15),vm:5.5+s*.35,wx:30,wy:0};
+ if(s>8&&hi){ty='smash';o.vm=Math.min(15,12+(s-8)*.4);o.D=.95;o.wx=20}
+ else if(vy>1.5&&s>3.5){ty='drive';o.vm=7+s*.45;o.D=1.05;o.wx=90+s*8}
+ else if(vy<-1.5&&s>1.5){ty='cut';o.vm=4.5+s*.25;o.D=.6;o.wx=-110}
+ else if(s<2.5&&vy>.2){ty='lob';o.vm=3;o.D=1.2;o.wx=-20}
+ if(Math.abs(vx)>6&&Math.abs(vx)>Math.abs(vy)){o.wy=-vx*14;if(ty=='n')ty='side'}
+  {const cls=ty=='n'&&o.wy?'side':ty;const q=pickTech(cls,aim(),tilt());if(q){ty=q.ty;o.vm=q.vm*(.9+Math.min(s,8)*.025);o.D=q.D;o.wx=q.wx;o.wy=q.wy;o.sw=q.sw;o.nm=q.name}}
+  const rb=RB[S.rb||0];o.wx*=rb.sp;o.wy=(o.wy||0)*rb.sp;o.vm*=rb.v;if(rb.rev)o.wx=-B.wx*.7/SPIN;
+ // 当たった位置の影響: ラケット中心からのズレ→回転・威力・ブレ
+ const sweet=off<.05;o.wx+=cl(dy,-.15,.15)*320;o.wy=(o.wy||0)+cl(dx,-.15,.15)*-130;o.vm*=1-Math.min(off,.2)*1.6;if(rb.mido&&ty=='smash')o.vm=Math.max(o.vm+150/KMH,235/KMH);if(rb.mido){o.mc=1;o.wy=(o.wy||0)*3}
+ if(aim())o.tx=aim()*.55+dx*.5;
+ if(off>.17){o.tx+=rnd(-.25,.25);o.D+=rnd(-.3,.3)}
+ swing(PS,o.sw||ty,(o.sw||ty)=='side'||o.sw=='chiquita'?(o.wy>0?-1:1):1);if(o.nm){const C2={smash:'#ff5252',drive:'#ffd740',cut:'#80d8ff',lob:'#b9f6ca',side:'#ea80fc',n:'#fff'},nm=o.nm,cc=C2[ty]||'#fff';setTimeout(()=>pop(nm,cc),30)}shoot(B,1,o);B.mido=(rb.mido&&o.wx<-60&&ty!='lob')?1:0;if(sweet&&s>3){B.vx*=1.04;B.vz*=1.06}
+ hs=Math.min(.085,(ty=='smash'?.07:.02)+s*.004)*(sweet?1.4:1);
+ afterHit(1,ty,s);if(sweet&&s>6&&ty!='smash')shk=Math.max(shk,.04);if(ty=='n'){if(off>.2)pop('CLOSE!','#fff');else if(off<.05&&s>3)pop('NICE SHOT!','#fff')}}
+const STY=[['⚖バランス型',''],['🔪カット主戦','下回転でねばる'],['💥強打型','高い球は叩いてくる'],['🌀ドライブ型','強い上回転で攻める'],['🎭サーブ名人','いろいろなサーブを出す'],['🌪カーブ使い','左右に曲げてくる']];
+/* 相手の打法: [表示名, 演出の種類, 打球(u=乱数で幅をつける)] wx:+上回転/-下回転  wy:横回転  D:ネットからの深さ */
+const KIND={n:['','n',(u,L)=>({vm:5.5+3*L,wx:40,D:u(.85,1.2)})],
+ stop:['ストップ','cut',u=>({vm:2.7,wx:-50,D:u(.3,.42)})],
+ push:['ツッツキ','cut',(u,L)=>({vm:3.8+L*.8,wx:-95,D:u(.65,1.15)})],
+ chop:['カット','cut',u=>({vm:4.4,wx:-165,D:u(.95,1.25)})],
+ flick:['フリック','drive',(u,L)=>({vm:7+L*1.5,wx:55,D:u(.8,1.15)})],
+ chiquita:['チキータ','side',(u,L,sg)=>({vm:6+L,wx:80,wy:95*sg,D:u(.65,1)})],
+ loop:['ループドライブ','drive',u=>({vm:4.8,wx:185,D:u(.95,1.2)})],
+ speed:['スピードドライブ','drive',(u,L)=>({vm:8+3*L,wx:110,D:u(1,1.25)})],
+ curve:['カーブドライブ','side',(u,L)=>({vm:6.2+2*L,wx:100,wy:90,D:u(.9,1.2)})],
+ shoot:['シュートドライブ','side',(u,L)=>({vm:6.2+2*L,wx:100,wy:-90,D:u(.9,1.2)})],
+ block:['ブロック','n',u=>({vm:4.8,wx:12,D:u(.7,1)})],
+ knuckle:['ナックル','n',u=>({vm:5.8,wx:0,D:u(.9,1.15)})],
+ smash:['スマッシュ','smash',(u,L)=>({vm:Math.min(14,10+4*L),wx:20,D:u(.9,1.1)})],
+ lob:['ロブ','lob',u=>({vm:3,wx:35,D:u(1.1,1.28)})]};
+/* 得意技: 相手のタイプごとに出やすくする */
+const BOOST=[{},{chop:4,push:3,stop:2,knuckle:2},{smash:3,speed:4,flick:2},{loop:4,speed:2,curve:1.5,shoot:1.5},{stop:2,chiquita:2.5,knuckle:2,flick:1.5},{curve:5,shoot:5,chiquita:3}];
+/* 来た球(高さ・深さ・回転)に合わせて打法を選ぶ */
+function pickKind(b,st,L){const y=M.sty,hi=b.y>TY+(y==2?.26:.36),near=Math.abs(b.z)<.85;
+ const W=st?{chop:2,lob:1.5,push:1,block:1}:hi?{smash:2,speed:3,loop:1.5,curve:1,shoot:1,knuckle:.5,lob:.3}:near?{stop:3,push:2.5,flick:2,chiquita:2,n:.5}:b.wx>120?{loop:3,push:2,chop:1,speed:1,stop:.7,curve:.7}:b.wx<-200?{block:3,speed:2,curve:1,shoot:1,chop:1.5,lob:.4}:{n:2,speed:2,loop:1,curve:1,shoot:1,knuckle:1,push:1,stop:.8,chop:.8};
+ const hard=['stop','flick','chiquita','loop','curve','shoot','knuckle'],a=Object.entries(W).map(([k,w])=>[k,w*(BOOST[y][k]||1)*(hard.includes(k)?cl(L*1.2-.1,.15,1.2):1)]);
+ if(y==1&&!hi)a.push(['chop',2]);
+ let r=C.rn[7]*a.reduce((t,x)=>t+x[1],0);for(const [k,w] of a){r-=w;if(r<=0)return k}return a[0][0]}
+function cpuShot(b,st){const L=M.L,q=Math.min(L,1),z=1-q,n=C.rn;let k=pickKind(b,st,L);
+ const u=(a,c)=>a+(c-a)*n[2],side=C.side;   // 相手の動きと逆の隅を狙う(ラケットの向きで予告される)
+ let ty=KIND[k][1];const o=Object.assign({wy:0},KIND[k][2](u,.5,n[3]<.5?-1:1));
+ o.tx=side*(.36+.3*n[1])*(st?.4:k=='block'||k=='stop'?.75:1)+n[8]*.5*z*z;
+ C.kind=k;
+ /* 難易度=球速。ただし遅くしすぎると山なりに打ち上がるので、元の弾道より高く上がる場合は少しずつ速さを戻す */
+ shoot(b,-1,{...o});const vyRef=b.vy;let g=cl(.5+.45*L,.65,1);
+ for(let i=0;i<10;i++){shoot(b,-1,{...o,vm:o.vm*g});if(b.vy<=vyRef*1.25+.3)break;g=Math.min(1,g*1.1)}
+ if(n[5]<cpp(L).pm){if(n[6]<.5)b.vy-=1.4;else b.vz*=1.3}   // 低難易度のミス(ネット/オーバー)
+ return ty}
+function cpuHit(){const q=Math.min(M.L,1),st=Math.hypot(B.x-C.x,B.y-C.y)>.12+.1*(1-q)||B.y<TY+.05,ty=cpuShot(B,st);
+ C.sw=1;{const f=cpuForm(C.kind,B.wy);swing(CS,f[0],f[1])}afterHit(-1,ty,0);if(KIND[C.kind][0])pop(KIND[C.kind][0],ty=='cut'?'#80d8ff':ty=='drive'?'#ffd740':ty=='side'?'#ea80fc':ty=='smash'?'#ff5252':ty=='lob'?'#b9f6ca':'#fff');}
+/* ---------- fx ---------- */
+function pop(t,c){const e=$('pop');e.textContent=trText(t);e.style.color=c||'#fff';e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
+function ring(c){const m=new THREE.Mesh(new THREE.RingGeometry(.05,.07,24),new THREE.MeshBasicMaterial({color:c,transparent:true,side:2}));m.position.set(B.x,B.y,B.z);m.lookAt(cam.position);sc.add(m);FX.push({m,t:0})}
+function fx(ty,s){const T={smash:['SMASH!','#ff5252',0xff5252],drive:['DRIVE!','#ffd740',0xffd740],cut:['CUT','#80d8ff',0x80d8ff],lob:['LOB','#b9f6ca',0xb9f6ca],side:['SIDE SPIN','#ea80fc',0xea80fc]}[ty];tcol=T?T[2]:0xffffff;
+ if(T)pop(T[0],T[1]);
+ if(ty=='smash'){shk=.1;pun=9;const e=$('sl');e.classList.remove('go');void e.offsetWidth;e.classList.add('go');ring(0xffffff);fl.position.set(B.x,B.y,B.z);fl.intensity=3;snd(120,.25,'sawtooth',.3,40)}
+ else if(ty=='drive'){shk=.025;ring(0xffd740);snd(300,.12,'square',.12,500)}else snd(900,.05,'square',.1,500)}
+/* ---------- flow ---------- */
+const btn=(t,f,c)=>`<button class="b ${c||''}" onclick="${f}"><span>${t}</span></button>`;
+const ui=(h,c)=>{const m=$('m');if(h==null){m.classList.remove('on');return}h=trText(h);m.innerHTML=`<div class="wrap ${c||''}">${h}</div>`;m.classList.add('on');m.scrollTop=0;{const s=$('spd');if(s)s.style.opacity=0}};
+/* ---- 画面の部品 ---- */
+const ART=(()=>{const rk=(x,y,r,c,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-7 ${r-6}h14l3 ${r*.9}h-20z" fill="#d9a35b"/><ellipse rx="${r}" ry="${r*1.08}" fill="${c}" stroke="#2a1208" stroke-width="3"/></g>`,ball=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f4f6ff"/><circle cx="${x+r*.2}" cy="${y+r*.2}" r="${r*.62}" fill="#d5ddf5" opacity=".6"/>`,svg=h=>`<svg viewBox="0 0 160 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${h}</svg>`;
+const mk=k=>{const bg=k?'#171021':'#d3101f',fl=k?'#7a4fd0':'#ff7088',tx=k?'#b49cff':'#ffb0bd';return svg(`<g transform="translate(72 52) rotate(35)"><path d="M-7 34h14l3 36h-20z" fill="#2a2a2e"/><path d="M-1 36v34" stroke="${k?'#8a7cff':'#ff3040'}" stroke-width="2.5"/><ellipse rx="40" ry="43" fill="${bg}" stroke="#2a1208" stroke-width="3"/><circle cx="-18" cy="-20" r="6" fill="${fl}" opacity=".8"/><circle cx="-26" cy="-8" r="4" fill="${fl}" opacity=".7"/><circle cx="20" cy="22" r="6" fill="${fl}" opacity=".8"/><text y="4" text-anchor="middle" font-size="12" font-style="italic" fill="${tx}" transform="rotate(-12)">midoridori</text></g>`+ball(126,88,15))};
+return{rk:(c,m)=>m>=0?mk(m):svg(rk(72,52,40,c||'#e53935',35)+ball(126,88,15)),
+match:svg('<path d="M0 126L160 96v34H0z" fill="#0b1a55"/>'+rk(96,50,40,'#e53935',40)+ball(46,70,19)+'<path d="M4 112l152-28" stroke="#fff" stroke-width="3"/><path d="M20 109v18M44 105v18M68 100v18M92 96v18M116 91v18M140 87v18" stroke="#fff" opacity=".4"/>'),
+cup:svg('<path d="M52 16h56v26c0 20-12 34-28 34S52 62 52 42z" fill="#ffd23f"/><path d="M52 24H34c0 20 8 28 22 30M108 24h18c0 20-8 28-22 30" fill="none" stroke="#ffb300" stroke-width="7"/><path d="M73 74h14v20H73z" fill="#e0a100"/><path d="M56 94h48v10H56z" fill="#ffd23f"/><path d="M50 104h60v22H50z" fill="#241a4a"/><path d="M62 22v22c0 8 3 15 8 19" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/>'),
+table:svg('<path d="M36 62h90l30 40H6z" fill="#2f86ff" stroke="#fff" stroke-width="3"/><path d="M81 62v40" stroke="#fff" stroke-width="2"/><path d="M20 82h120v-14H20z" fill="#ffffff33" stroke="#fff"/><path d="M24 102v24M138 102v24" stroke="#8ea4e8" stroke-width="6"/>'),
+bot:svg('<rect x="46" y="20" width="68" height="54" rx="24" fill="#eef2ff"/><rect x="56" y="32" width="48" height="30" rx="13" fill="#0a1440"/><circle cx="69" cy="47" r="6" fill="#55e0ff"/><circle cx="91" cy="47" r="6" fill="#55e0ff"/><rect x="58" y="78" width="44" height="46" rx="16" fill="#dfe6ff"/><path d="M80 20V8" stroke="#eef2ff" stroke-width="4"/><circle cx="80" cy="8" r="5" fill="#55e0ff"/>'+rk(30,82,20,'#e53935',-25)),
+kit:svg(rk(52,70,28,'#e53935',-28)+rk(84,62,28,'#222',0)+rk(116,70,28,'#2f86ff',28)),
+chart:svg('<g fill="#3fa9ff"><path d="M30 98h20v28H30zM60 80h20v46H60zM90 62h20v64H90zM120 40h20v86h-20z"/></g><path d="M114 30l-3-20 11 9 8-13 8 13 11-9-3 20z" fill="#ffd23f"/>')}})();
+const hd=(t,back)=>`<div class=top>${back?`<button class="b g back" onclick="${back}"><span>‹ 戻る</span></button>`:'<span></span>'}<h2 class=title>${t}</h2></div>`;
+const lvl=()=>({lv:1+Math.floor(S.pts/50),p:(S.pts%50)*2});
+const boBar=b=>`<div class=row>${[1,3,5].map(n=>btn(n==1?'1ゲーム':n+'セット制',`S.bo=${n};save();${b}`,'s'+(S.bo==n?' on':''))).join('')}</div>`;
+const dfBar=b=>`<div class=row>${DFN.map((n,i)=>btn(n,`S.df=${i};save();${b}`,'s'+(S.df==i?' on':''))).join('')}</div>`;
+
+addEventListener('keydown',e=>{if(tossing&&!e.repeat&&SVKEY[e.code]!=null)svHit(SVKEY[e.code]);if(run&&e.code=='Space'&&ph=='rally')e.preventDefault();if(run&&e.key.length==1&&'123456'.includes(e.key)){S.sv=+e.key-1;save();hud()}if(run&&e.key==' '&&!e.repeat&&ph=='serve'&&srv==1&&!paused){tossing?svHit():toss()}});function hud(){$('svb').textContent=trText('サーブ: 向きで変化');svRender();const row=(n,sets,pt,sv)=>`<div class="sr ${sv?'sv':''}"><span>${n}</span><em>${M.bo>1?sets:''}</em><b>${pt}</b></div>`;$('sc').innerHTML=trText(`<div class=sb>${row('Player',setP,ps,srv==1)+row(M.opp.name.replace('CPU・','CPU '),setC,cs,srv==-1)}</div>`);$('info').innerHTML=trText(`${M.opp.flag} ${M.opp.name} #${M.opp.rank}<br>${M.df>=0?DFN[M.df]+'　':''}${STY[M.sty][0].slice(STY[M.sty][0].codePointAt(0)>0xffff?2:1)}<br>ラリー ${rally}`);boardDraw()}
+function start(c){start0(c)}
+var tossing=0;var au=0,SA={on:0,rx:0,rz:0,s0:[0,1,1.5]},STH=.46;const SAP=[{b:[.22,.05,.2],f:[-.22,.04,-.32],rx:-.1,rz:0},   // ノーマル: 素直に前へ
+ {b:[.38,-.14,.36],f:[-.42,.3,-.7],rx:-.9,rz:.5},              // ロング: 低く引いて前上へ振り抜く
+ {b:[.05,.1,.1],f:[-.03,-.04,-.1],rx:.75,rz:0},                // ショート: 小さく、そっと
+ {b:[.22,.5,.18],f:[-.34,-.4,-.4],rx:1.35,rz:.9},              // 下回転: 高くから下へ切る
+ {b:[-.55,.1,.1],f:[.65,-.08,-.14],rx:.2,rz:-1.3},             // 横回転(右): 左から右へ
+ {b:[.55,.1,.1],f:[-.65,-.08,-.14],rx:.2,rz:1.3},
+  {b:[.45,-.1,.3],f:[-.55,.25,-.65],rx:-.8,rz:.9},{b:[-.45,-.1,.3],f:[.55,.25,-.65],rx:-.8,rz:-.9},
+  {b:[.4,.4,.15],f:[-.5,-.35,-.3],rx:1.2,rz:1.1},{b:[-.4,.4,.15],f:[.5,-.35,-.3],rx:1.2,rz:-1.1}];
+/* サーブの種類はラケットの向きで決まる: なし=ノーマル A/D=横回転 W=ロング S=下回転 W+A/D=ロング横 S+A/D=下横回転 */
+const svKind=()=>{const x=aim(),y=tilt();if(y>0)return x?(x<0?6:7):1;if(y<0)return x?(x<0?8:9):3;if(x)return x<0?5:4;return null};
+var svCam=0;const TOSSX=-.42,FPR=[-.02,1.05,1.7],FPE=[-.2,TY+.88,2.1];   // FPR=構えたラケットの位置(視界の右下) FPE=目の位置   // トスは体の横(左手側)から上げる             // 横回転(左): 右から左へ
+function saPose(){const a=SAP[SA.kind??svKind()??0]||SAP[0];let p,r;
+ if(SA.hit==null){const q=cl(au/.25,0,1),e=q*q*(3-2*q),T=[FPR[0]+a.b[0]*.6,FPR[1]+a.b[1]*.5,FPR[2]+a.b[2]*.5];p=[0,1,2].map(i=>SA.s0[i]+(T[i]-SA.s0[i])*e);r=-.35*e;p[0]+=cl(P.vx,-14,14)*.012*e;p[1]+=cl(P.vy,-14,14)*.008*e;SA.pp=p.slice()}   // 球が落ちてくる間、ラケットは視界の右下で待つ
+ else{const q=cl((au-SA.hit)/.3,0,1),e=1-(1-q)*(1-q),c=cl((au-SA.hit)/.12,0,1),ce=c*c*(3-2*c),p0=SA.p0||SA.k;p=[0,1,2].map(i=>p0[i]+(SA.k[i]-p0[i])*ce+a.f[i]*e);r=e}   // 右後ろから球へ振り出し、左前へ振り抜く
+ P.x=p[0];P.y=p[1];rz=p[2];SA.rx=a.rx*r;SA.rz=a.rz*r}
+/* サーブのタイミング: SWEET=ちょうど良い時刻, LAST=自動で打つ時刻 */
+const SWEET=.58,EARLY=.3,LAST=.69,TR=new THREE.Mesh(new THREE.RingGeometry(.058,.07,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthTest:false}));TR.renderOrder=10;TR.visible=false;sc.add(TR);
+/* k: 打ち方で決まるサーブの番号(null=選んであるサーブ) */
+function svHit(k){if(run&&!paused&&ph=='serve'&&srv==1&&tossing&&au>=EARLY&&!SA.tap){SA.tap=1;SA.kind=k??null}}
+const SVB={},SVKEY={};
+/* ふつうにクリックしながら素早く振った場合: 上=ロング 下=下回転 横=横回転 */
+function swingServe(){const x=P.vx,y=P.vy;if(Math.hypot(x,y)<6)return null;return Math.abs(x)>Math.abs(y)?(x>0?4:5):y>0?1:2}
+function toss(){SA.on=1;SA.hit=null;SA.tap=0;SA.kind=null;au=0;SA.s0=FPR.slice();tossing=1;acc=0;B.x=TOSSX;B.y=1.1;B.z=1.5;B.vx=B.vz=0;B.vy=3;B.wx=B.wy=B.wz=0;snd(800,.05,'triangle',.08);$('hint').textContent=trText(matchMedia('(pointer:coarse)').matches?'輪が重なる瞬間にもう一度タップ':'輪が重なる瞬間にクリック  A=左横 D=右横 W=ロング S=下回転（W/S+A/Dで組み合わせ）')}
+function simS(b,vx,vy,vz,t){const s={x:b.x,y:b.y,z:b.z,vx,vy,vz,wx:t.wx,wy:t.wy||0,wz:0};let z=[],yn=9;for(let i=0;i<700;i++){const pv=s.vy,pz=s.z;step(s,H,1);if(pv<0&&s.vy>0&&s.y<1)z.push(s.z);if(pz*s.z<0&&s.vz<0)yn=s.y;if(s.z<-1.7||s.y<.2||z.length>=3)break}return{ok:z.length>=2&&z[0]>.05&&z[0]<1.3&&z[1]<-.1&&z[1]>-1.3&&yn>NT+BR+.03,z2:z[1]}}
+function serveHit(){const k=SA.kind??svKind()??swingServe()??0;SA.kind=k;svCam=1;const MV=[cl(P.vx,-14,14),cl(P.vy,-14,14)],t0=SVT[k]||SVT[0],g=Math.abs(au-SWEET),rk=g<.04?2:g<.11?1:0,sk=[.6,1,1.5][rk],t={...t0,wx:t0.wx*sk-MV[1]*18,wy:(t0.wy||0)*sk-MV[0]*14},f=[.9,1,1.15][rk],lm=t0.wy?.35:.7,zt=cl([-.5,-1.15,-.2,-.9,-.7,-.7,-1,-1,-.6,-.6][k]+(P.bz-1.2)*.5-MV[1]*.03,-1.2,-.15),vx=(aim()?aim()*lm*.9:cl(P.bx*.4,-lm,lm))-B.x*.8+MV[0]*.02,vz=t.vz*f*(1+MV[1]*.015);SA.hit=au;SA.p0=SA.pp?SA.pp.slice():[P.x,P.y,rz];SA.k=[B.x,B.y,1.5];let best=null,bd=1e9;
+ let vzu=vz;for(const m of [1,.85,1.15,.7,1.3,.55]){for(let vy=-3;vy<=4;vy+=.25){const r=simS(B,vx,vy,vz*m,t);if(r.ok){const e=Math.abs(r.z2-zt);if(e<bd){bd=e;best=vy}}}if(best!=null){vzu=vz*m;break}}
+ if(best==null)best=t.vy;B.vx=vx;B.vy=best;B.vz=vzu;B.wx=t.wx;B.wy=t.wy||0;B.wz=0;tossing=0;hitBy=1;bs=[];serving=1;ph='rally';setCpu();snd(500,.08,'square',.1,300);$('hint').textContent='';if(rk==2){C.e.x*=1.8;C.e.y*=1.8;C.rc+=.07;pop('PERFECT '+t0.n,'#ffd740');ring(0xffd740);snd(1100,.15,'triangle',.12,1600)}else pop(t0.n+(rk?'':au<SWEET?'（はやい）':'（おそい）'),rk?'#b9f6ca':'#fff')}
+function svRender(){$('svp').innerHTML='';void SVT.map((t,i)=>`<button class="b s ${(S.sv|0)==i?'on':''}" onclick="S.sv=${i};save();hud();toss()">${trText(t.n)}</button>`).join('')}
+function svSel(){ui(`<h2>サーブを選択</h2><div class=row>${SVT.map((t,i)=>`<button class="b ${(S.sv|0)==i?'':'g'} s" style="min-width:130px" onclick="S.sv=${i};save();svSel()">${t.n}<br><small>${t.d}</small></button>`).join('')}</div><small>試合中は右上のボタンか数字キー1〜6で変更できます</small>${btn('試合開始','start0(PC)')}${btn('戻る','home()','g')}`)}
+function start0(c){M=c;SPD.y=SPD.c=0;spdRender();ui();$('hud').style.display='flex';run=1;paused=0;ps=cs=0;s0=1;setP=setC=0;setNo=1;hist=[];c.bo=c.bo||1;c.sty=c.mode=='tour'?(c.t+c.m)%6:c.mode=='free'?Math.random()*6|0:0;mxr=0;Q=[];hitBy=0;W.l=W.r=0;buildEnv(c.th);tt.material.color.set(S.tc);applyRk();CR.userData.f.material.color.set(c.opp.col);C.x=0;C.y=1;{const p=cpp(c.L);C.spd=p.spd;C.R=p.R}CR.scale.setScalar(1.3);C.hz=-1;P.jump=1;nextServe()}
+const again=()=>start(M);
+function endM(){ph='over';const win=setP>setC;if(win){S.w++;S.st++;S.best=Math.max(S.best,S.st);S.pts+=M.mode=='free'?5+2*M.df:10+Math.round(M.L*10)}else{S.l++;S.st=0}
+ S.rec=[...(S.rec||[]),win?1:0].slice(-50);S.rbc=S.rbc||{};S.rbc[S.rb||0]=(S.rbc[S.rb||0]||0)+1;
+ if(M.mode=='tour'&&win){S.tp[M.t]=Math.max(S.tp[M.t]||0,M.m+1);if(M.m==5){S.tro[M.t]=1;S.unl=Math.max(S.unl,M.t+2)}}save();$('hud').style.display='none';$('hint').textContent='';
+ ui(`<h1 class="${win?'':'lose'}">${win?'WIN!':'LOSE'}</h1><div class=pn><div class=big>${M.bo>1?'セット '+setP+' - '+setC:ps+' - '+cs}</div><div>${M.bo>1?hist.map((h,i)=>'第'+(i+1)+'セット '+h).join(' ／ ')+'<br>':''}最長ラリー ${mxr}　連勝 ${S.st}</div></div>${M.mode=='tour'&&win&&M.m==5?'<h2 class=title>🏆 '+TN[M.t]+'大会 優勝！</h2>':''}<div class=row style="justify-content:center;gap:18px">${btn('再戦','again()','go')}${M.mode=='tour'&&win&&M.m<5?btn('次の試合','tourGo('+M.t+')'):''}${btn('ホーム','quit()','g')}</div>`,'end')}
+function quit(){run=0;ph='idle';$('hud').style.display='none';$('help').style.display='none';$('hint').textContent='';home()}
+function startGame(){aud();if(!S.gender){genderSelect();return}if(!S.playerName||!String(S.playerName).trim()){nameSetup();return}if(!Number.isInteger(S.country)||S.country<0||S.country>=CT.length){onboardingCountry();return}home()}
+function showTitle(){ui(`<h1 class=logo>TABLE<em>TENNIS</em></h1><div class=lbl style="font-style:italic;font-size:15px">3D WORLD TOUR ULTIMATE</div><div style="margin-top:26px">${btn('ゲームスタート','startGame()','go')}</div>`,'end')}
+function home(){const l=lvl(),tile=(c,f,t,d,a)=>`<button class="pn tile ${c}" onclick="${f}"><b>${t}</b><span>${d}</span>${ART[a]}</button>`;
+ui(`<div class=top style="flex-wrap:wrap;align-items:flex-start"><h1 class=logo>TABLE<em>TENNIS</em></h1><div class=row><button class="pn chip" onclick="prof()"><span style="font-size:24px">${CT[S.country]?CT[S.country][0]:'👤'}</span><span>${escH(S.playerName||'Player')}</span><span style="flex:1">Lv.${l.lv}<div class=lv><i style="width:${l.p}%"></i></div></span></button><button class="pn gear" onclick="setg()" aria-label="設定"><span style="font-size:26px">⚙</span></button></div></div>
+<div class=grid>${tile('big',`freeSel()`,'QUICK<br>MATCH',`難易度を選んで試合を始める（${DFN[S.df]}）`,'match')}${tile('big pu','tour()','WORLD<br>TOUR','大会に挑戦する','cup')}${tile('pu','custom()','CUSTOMIZE','ラケットなどを変更','kit')}${tile('','prof()','RECORDS','戦績を確認する','chart')}</div>
+<div class=row style="justify-content:flex-end">${btn('コード入力','codeScr()','s')}${btn('操作方法','howto()','s')}</div>`)}
+function howto(){const L=(a,b)=>`<div class=li style="grid-template-columns:1fr auto"><span>${a}</span><em>${b}</em></div>`;ui(`${hd('操作方法','home()')}<div class="pn info">マウスや指でラケットを動かし、点線の先のリングに合わせて打ちます。</div><div class=list>${L('打ち方','ラケットの振り方で決まる（上/下/ゆっくり/横/高い球を速く）')}${L('A / D','ラケットを左 / 右へ向ける（技が変わる）')}${L('W / S','面を伏せる / 開く（技が変わる）')}${L('上に振る','なし=ドライブ A=カーブ D=シュート W=スピード S=ツッツキ')}${L('下に振る','なし=カット A/D=サイドカット W=ナックル S=チョップ')}${L('サーブ','トスして輪が重なる瞬間にもう一度（サーブは一人称視点）')}${L('　サーブ: 動かし方','打つ瞬間に上へ振る=速く深く・上回転寄り / 下へ=遅く浅く・下回転寄り / 右へ・左へ=その向きに曲がる')}${L('　サーブ: なし','ノーマル（上に振る=ロング / 下に振る=ショート）')}${L('　サーブ: A / D','横回転（左 / 右）')}${L('　サーブ: W / S','ロング / 下回転')}${L('　サーブ: W+A/D','ロング横回転')}${L('　サーブ: S+A/D','下横回転')}</div>`)}
+function country(){ui(`${hd('所属国を選ぶ','home()')}<div class=row style="justify-content:center">${CT.map((c,i)=>btn(c[0]+' '+c[1],`S.country=${i};save();tour()`,'s'+(S.country==i?' on':''))).join('')}</div>`)}
+function tour(){if(S.country<0)return country();ui(`${hd('WORLD TOUR','home()')}<div class=list>${TN.map((n,t)=>{const lk=t+1>S.unl;return `<button class="li ${t+1==S.unl&&!S.tro[t]?'now':''}" ${lk?'disabled':''} onclick="tsel(${t})"><i>${t+1}</i><span style="font-size:19px">${n}大会</span><em>${S.tro[t]?'🏆 優勝':lk?'🔒 未開放':(S.tp[t]||0)+' / 6 勝'}</em></button>`}).join('')}</div><div class=lbl>CPU難易度</div>${dfBar('tour()')}<div class=lbl>試合形式</div>${boBar('tour()')}<div class=foot>${btn(CT[S.country][0]+' 国を変更','country()','s')}</div>`)}
+function tsel(t){const d=S.tp[t]||0;ui(`${hd(TN[t]+'大会','tour()')}<div class=list>${[0,1,2,3,4,5].map(m=>{const o=opp(t*6+m),st=STY[(t+m)%6];return `<div class="li ${m==d?'now':''}"><i>${m+1}</i><span>${o.flag} ${o.name}<small>${st[0]} ${st[1]}</small></span><em>${m<d?'勝利':'世界'+o.rank+'位'}</em></div>`}).join('')}</div><div class=lbl>CPU難易度</div>${dfBar('tsel('+t+')')}<div class=lbl>試合形式</div>${boBar('tsel('+t+')')}<div class=foot>${btn(d>=6?'決勝に再挑戦':'試合開始！','tourGo('+t+')','go')}</div>`)}
+function tourGo(t){let m=S.tp[t]||0;if(m>5)m=5;const o=opp(t*6+m);start({mode:'tour',t,m,L:cl(DFL[S.df]+(o.L-.5)*.35,.1,1.2),df:S.df,bo:S.bo,opp:o,th:TH[t]})}
+const DFD=[['初心者におすすめ！<br>気軽に楽しめます','#2f86ff'],['標準的な難易度！<br>バランスの取れた戦い','#3fa9ff'],['なかなか手強い！<br>本気の勝負です','#5b6bff'],['強敵との戦い！<br>高度な打ち分けが必要','#c04bff'],['最強の相手に挑戦！<br>究極の戦い','#ff6a2b']];
+function freeSel(){const i=S.df;ui(`${hd('対戦設定','home()')}<h3 class="pn" style="margin:0;padding:10px;text-align:center;font-style:italic;font-size:clamp(18px,3.4vw,26px)">難易度を選択してください</h3><div class=cards>${DFN.map((n,k)=>`<button class="pn dc ${k==i?'on':''}" style="--c:${DFD[k][1]}" onclick="S.df=${k};save();freeSel()" aria-pressed="${k==i}"><b>${n}</b>${ART.rk('#e53935')}<em>${'★'.repeat(k+1)}<i>${'★'.repeat(4-k)}</i></em><small>${DFD[k][0]}</small></button>`).join('')}</div>${boBar('freeSel()')}<div class=foot><div class="pn info">${DFN[i]}：${DFD[i][0].replace('<br>','')}</div>${btn('試合開始！',`fre(${i})`,'go')}</div>`)}
+const fre=i=>{const L=DFL[i];S.df=i;save();start({mode:'free',L,df:i,bo:S.bo,opp:{name:'CPU・'+DFN[i],flag:'🤖',col:DFC[i],rank:Math.max(1,Math.round(60-Math.min(L,1)*50))},th:TH[S.bg%6]})};
+function chart(){const rec=(S.rec||[]);if(rec.length<2)return `<div style="height:170px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:13px">2試合プレイすると<br>勝率の推移が表示されます</div>`;
+ let w=0;const a=rec.map((v,i)=>{w+=v;return w/(i+1)}).slice(-10),X=i=>46+i*(340/(a.length-1)),Y=v=>150-v*130,pts=a.map((v,i)=>X(i)+','+Y(v)).join(' ');
+ return `<svg viewBox="0 0 400 165" style="width:100%">${[0,.25,.5,.75,1].map(v=>`<path d="M40 ${Y(v)}H392" stroke="#2a4a9c"/><text x="34" y="${Y(v)+4}" fill="#b9c8f0" font-size="11" text-anchor="end">${v*100}%</text>`).join('')}<polygon points="46,150 ${pts} ${X(a.length-1)},150" fill="#2f86ff" opacity=".3"/><polyline points="${pts}" fill="none" stroke="#55e0ff" stroke-width="3"/>${a.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="#55e0ff"/>`).join('')}</svg>`}
+function prof(){const r=[];
+ const ac=[['初勝利',S.w>=1],['5連勝',S.best>=5],['20勝',S.w>=20],['スマッシュ10回',S.sh.smash>=10],['ドライブ25回',S.sh.drive>=25],['カット10回',S.sh.cut>=10],['大会優勝',Object.keys(S.tro).length>=1],['世界制覇',Object.keys(S.tro).length>=6]];
+ const n=S.w+S.l,l=lvl(),rbc=S.rbc||{},tot=Object.values(rbc).reduce((a,b)=>a+b,0),top=tot?+Object.keys(rbc).sort((a,b)=>rbc[b]-rbc[a])[0]:(S.rb||0),use=tot?Math.round(rbc[top]/tot*100):0,rank=S.pts>=900?'プラチナ':S.pts>=500?'ゴールド':S.pts>=200?'シルバー':'ブロンズ';
+ const pn=(h,c)=>`<div class=pn><div class=ph>${h}</div><div class=pb>${c}</div></div>`,kv=(k,v)=>`<div class=kv><span>${k}</span><b>${v}</b></div>`;
+ ui(`${hd('戦績','home()')}<div class=rec><div>${pn('🏆 プレイヤー情報',`<div class=row style="flex-wrap:nowrap"><div class=ava>${CT[S.country]?CT[S.country][0]:'👤'}</div><div style="flex:1;font-size:22px;font-style:italic">${escH(S.playerName||'Player')}<div style="font-size:14px">Lv.${l.lv}　${S.pts} pt</div><div class=lv><i style="width:${l.p}%"></i></div></div></div>`)}${pn('📊 総合成績',kv('試合数',n)+kv('勝利数',S.w)+kv('敗北数',S.l)+kv('勝率',n?(S.w/n*100).toFixed(1)+'%':'—')+kv('最高連勝',S.best)+kv('大会優勝',Object.keys(S.tro).length+' / 6'))}</div>
+ <div>${pn('📈 勝率の推移',chart())}<div class=duo>${pn('🏓 よく使うラバー',`<div class=row style="flex-wrap:nowrap"><div style="width:84px;height:70px">${ART.rk(S.rc,S.mido&&S.rb>=4?S.rb-4:-1)}</div><div>${RB[top].n}<div class=lbl>使用率 ${tot?use+'%':'—'}</div></div></div>`)}${pn('⭐ ランク',`<div style="text-align:center;font-size:22px;color:var(--gold);font-style:italic">♛<div>${rank}ランク</div></div>`)}</div></div></div>
+ ${pn('打球の記録',`<div class=row>ドライブ ${S.sh.drive}　スマッシュ ${S.sh.smash}　カット ${S.sh.cut}　ロブ ${S.sh.lob}　横回転 ${S.sh.side}</div>`)}${pn('実績',`<div class=row>${ac.map(a=>`<span class="pill ${a[1]?'on':''}">${a[0]}</span>`).join('')}</div>`)}
+ ${pn('ランキング',`<div class="pn info" style="text-align:center;margin:0"><div style="font-size:22px;margin-bottom:6px">🌐</div><b>オンラインランキング</b><div style="margin-top:7px">架空のランキングメンバーは削除されました。<br>オンライン対戦の開始後、実際のプレイヤーがここに登録されます。</div><div style="margin-top:9px;color:var(--gold)">あなたの順位：未登録</div></div>`)}`)}
+const RC=['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#212121'],TC=['#1546bd','#2e7d32','#c62828','#455a64','#6a1b9a'];
+function codeBox(){return `<div class=row><input id=cdin type=text autocomplete=off autocapitalize=off spellcheck=false placeholder="コードを入力" style="flex:1;min-width:160px;padding:12px 14px;border-radius:12px;border:2px solid #3a5bd0;background:#0a1440;color:#fff;font-size:16px" onkeydown="if(event.key=='Enter')redeem()">${btn('決定','redeem()','s')}</div><small id=cdmsg style="display:block;margin-top:8px;min-height:1.4em">${S.mido?'🌸 midoridori ラケット入手済み（カスタマイズで装備・色切替）':''}</small>`}
+function codeScr(){ui(`${hd('コード入力','home()')}<div class=pn><div class=ph>コード入力</div><div class=pb>${codeBox()}</div></div>`)}
+function redeem(){const v=($('cdin').value||'').trim().toLowerCase(),m=$('cdmsg');
+ if(v=='midoridori'){const first=!S.mido;S.mido=1;S.rb=4;save();applyRk();m.style.color='#ffd740';m.textContent=trText(first?'🌸 コード成功！ midoridori ラケットを手に入れた！ 装備しました':'🌸 入手済みです。装備しました');setTimeout(custom,1300)}
+ else{m.style.color='#ff8a80';m.textContent=trText('コードが違います')}}
+function custom(){const sw=(a,k,f)=>`<div class=row>${a.map(c=>`<button class="sw ${S[k]==c?'on':''}" style="background:${c}" aria-label="${c}" onclick="S.${k}='${c}';${f};save();custom()"></button>`).join('')}</div>`,pn=(h,c)=>`<div class=pn><div class=ph>${h}</div><div class=pb>${c}</div></div>`;
+ ui(`${hd('カスタマイズ','home()')}<div class=rec><div>${pn('プレビュー',`<div class="prevbox">${ART.rk(S.rc,S.mido&&S.rb>=4?S.rb-4:-1)}</div>`)}</div><div>${pn('ラバー',`<div class=row>${RB.map((r,i)=>r.mido&&!S.mido?'':btn(r.n,`S.rb=${i};save();applyRk();custom()`,'s'+((S.rb||0)==i?' on':''))).join('')}</div><small>${RB[S.rb||0].d}</small>`)}${pn('ラケット色',sw(RC,'rc','applyRk()'))}${pn('卓球台の色',sw(TC,'tc','tt.material.color.set(S.tc)')+'<small>色の変更は性能に影響しません</small>')}${pn('コード入力',codeBox())}</div></div>`)}
+function setg(){const tg=(l,v,f)=>`<button class=li style="grid-template-columns:1fr auto" onclick="${f}"><span>${l}</span><em>${v}</em></button>`;ui(`${hd('設定','home()')}<div class=list>${tg('音',S.snd?'ON':'OFF',"S.snd^=1;save();setg()")}${tg('画質',S.hq?'高':'軽量',"S.hq^=1;save();rs();setg()")}${tg('会場の色（フリー）',S.bg%6+1,"S.bg++;save();setg()")}${tg('視点',S.ob?'斜め':'正面',"S.ob^=1;save();setg()")}${tg('ゴール後のリプレイ',S.rp===0?'OFF':'ON',"S.rp=S.rp===0?1:0;save();setg()")}</div>
+ <div class=foot>${btn('データ初期化','if(S.reset!==1){S.reset=1;this.textContent=\'もう一度押すと初期化\'}else{localStorage.removeItem(\'ttwt3\');location.reload()}','s')}</div>`)}
+$('pz').onclick=()=>{if(!run||ph=='over')return;paused=1;ui('<h2 class=title>PAUSE</h2>'+btn('再開','paused=0;ui()','go')+btn('試合をやめる','quit()','g'),'end')};
+/* ---------- input ---------- */
+addEventListener('contextmenu',e=>e.preventDefault());
+function mv(e){if(e.target&&e.target.id=='dz')return;ptr.x=e.clientX/innerWidth*2-1;ptr.y=-(e.clientY/innerHeight*2-1)+(e.pointerType=='touch'?.12:0)}
+addEventListener('pointermove',mv,{passive:true});
+addEventListener('pointerdown',e=>{aud();mv(e);if(e.pointerType!='mouse')P.jump=1;else if(!e.target.closest('.scr,#hud,#svp')){if(e.button==1)e.preventDefault();}if(run&&!paused&&ph=='serve'&&srv==1&&!tossing&&!e.target.closest('.scr,#hud,#dz,#svp'))toss();else if(tossing&&!e.target.closest('.scr,#hud,#svp')){if(e.button==1)e.preventDefault();svHit(e.pointerType=='mouse'?SVB[e.button]:null)}});
+/* ---------- loop ---------- */
+function upd(dt){PS.t+=dt;CS.t+=dt;for(let i=Q.length-1;i>=0;i--){Q[i].t-=dt;if(Q[i].t<=0){const f=Q[i].f;Q.splice(i,1);f()}}
+ if(P.ax==null){P.ax=0;P.rd=RHOME;P.bx=0;P.by=1;P.bz=1.45}
+ PM.on=0;const ap=(ph=='rally'&&hitBy==-1&&B.vz>0)||(ph=='serve'&&srv==1&&tossing);
+ ray.setFromCamera(ptr,cam);pl2.constant=-RYm;
+ {/* 左右と高さはカーソルの位置そのまま（ボールには寄らない） */
+  const o=ray.ray.origin,dr=ray.ray.direction,n=(rz-.15-o.z)/dr.z,tx=cl(o.x+dr.x*n,-1.5,1.5),ty=cl(o.y+dr.y*n,.4,1.7),tz=ray.ray.intersectPlane(pl2,v3)?cl(v3.z,.1,1.75):.45;
+  if(P.jump){P.bx=tx;P.bz=tz;P.by=ty;P.vx=P.vy=0;P.jump=0}
+  else{const k=1-Math.exp(-dt*14),ox=P.bx,oz=P.bz,oy=P.by;P.bx+=(tx-P.bx)*k;P.bz+=(tz-P.bz)*k;P.by+=(ty-P.by)*k;const a=1-Math.exp(-dt*16);P.vx+=(cl((P.bx-ox)/dt,-18,18)-P.vx)*a;P.vy+=(cl(-(P.bz-oz)/dt+(P.by-oy)/dt*.5,-18,18)-P.vy)*a}}
+ {P.x=P.bx;P.y=P.by;let hz=RHOME;PATH.count=0;if(ph=='rally'){if(hitBy==-1&&B.vz>0){const mz=mark(B,Math.max(0,(serving?2:1)-bs.length));if(B.z>-.1)hz=mz}else if(hitBy==1&&B.vz<0)preview()}else if(C.sa)mark({x:B.x,y:1.3,z:B.z,vx:C.sv.vx,vy:C.sv.vy,vz:C.sv.vz,wx:C.sv.wx,wy:C.sv.wy,wz:0},2);P.rd+=(hz-P.rd)*(1-Math.exp(-dt*(hz<P.rd?14:8)));rz=P.rd+cl((P.bz-1.2)*.15,-.08,.08)}
+ const trk=ph=='rally'&&hitBy==1&&B.vz<0;cz+=((trk?cl(B.z,-1.75,-.45):-RZ)-cz)*(1-Math.exp(-dt*40));
+ if(trk){C.rc-=dt;if(C.rc<=0){C.pt-=dt;if(C.pt<=0){C.pt=C.pi;pred()}}}else{C.tg.x=0;C.tg.y=1}
+ const sp=(trk&&C.rc<=0?C.spd:C.spd*.8)*dt;let dx=C.tg.x-C.x,dy=C.tg.y-C.y,d=Math.hypot(dx,dy);if(d>sp){dx*=sp/d;dy*=sp/d}C.x+=dx;C.y+=dy;{const a=1-Math.exp(-dt*20);C.vx+=(dx/dt-C.vx)*a;C.vy+=(dy/dt-C.vy)*a}
+ if(C.sa&&ph!='serve')C.sa=0;
+ if(C.sa){C.st+=dt;const u=cl(C.st/.85,0,1),e=v=>{v=cl(v,0,1);return v*v*(3-2*v)};B.y=1.3+.22*Math.sin(Math.PI*u);   // トス
+  C.x=C.x0+(B.x-C.x0)*e(u/.5);C.y=u<.45?C.y0+(1.08-C.y0)*e(u/.45):1.08+.22*(u-.45)/.55;C.bk=1-e((u-.55)/.45);if(u>=1)cpuServeHit()}
+ if(ph=='serve'&&srv==1){if(!tossing){B.x=TOSSX;B.y=1.1;B.z=1.5;B.vx=B.vy=B.vz=0}else{acc+=dt*TS;while(acc>=H&&tossing){step(B,H,0);acc-=H;au+=H;if((SA.tap&&au>=EARLY)||au>=LAST){serveHit();break}}}}
+ if(SA.on){if(ph!='serve')au+=dt*TS;saPose();if(SA.hit!=null&&au>SA.hit+.35){SA.on=0;P.jump=1}}
+ if(hs>0)hs-=dt;else if(ph=='rally'||ph=='point'){acc+=dt*TS;while(acc>=H){step(B,H,2);hits();acc-=H}}}
+let last=performance.now();
+/* ラケットが台にめり込まないよう、台の上にいる間は高さを持ち上げる(見た目のみ) */
+const lift=(x,y,z)=>Math.abs(z)<1.5&&Math.abs(x)<.88?Math.max(y,TY+.14):y;
+/* 傾きや柄まで含めた一番下が台より上になるように持ち上げる */
+const BOX=new THREE.Box3();function unbury(r){r.updateMatrixWorld(true);BOX.setFromObject(r);if(BOX.min.y<TY+.01&&BOX.max.z>-1.38&&BOX.min.z<1.38&&BOX.max.x>-.77&&BOX.min.x<.77)r.position.y+=TY+.01-BOX.min.y}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05)||.016;last=t;if(run&&!paused&&!RP.on)upd(dt);
+ if(RP.on)replayTick(dt);bm.visible=run>0;bm.position.set(B.x,B.y,B.z);bm.rotation.x+=B.wx*dt*.15;bm.rotation.y+=B.wy*dt*.15;
+ const a=TL.geometry.attributes.position.array;for(let i=47;i>=3;i--)a[i]=a[i-3];a[0]=B.x;a[1]=B.y;a[2]=B.z;TL.geometry.attributes.position.needsUpdate=true;TL.material.color.set(tcol);TL.visible=run>0;
+ {const v=Math.hypot(B.vx,B.vy,B.vz),on=Math.abs(B.x)<.7625&&Math.abs(B.z)<1.37&&B.y>TY-.05,sy=on?TY+.004:.004,h=Math.max(0,B.y-sy);bsh.visible=run>0;bsh.position.set(B.x,sy,B.z);bsh.scale.setScalar(1+h*.45);bsh.material.opacity=.45*cl(1-h/1.7,0,1);
+  for(let k=0;k<8;k++){const g=gh[k],i3=(k*2+1)*3;g.visible=run>0&&v>5;g.position.set(a[i3],a[i3+1],a[i3+2]);g.scale.setScalar(1-k*.09);g.material.opacity=.3*(1-k/8)*cl((v-5)/6,0,1);g.material.color.set(tcol)}}
+ { {const h=$('help'),on=run>0&&!paused&&ph=='rally';h.style.display=on?'block':'none';const t=matchMedia('(pointer:coarse)').matches?'指で打つ':'マウスで打つ';if(h.textContent!=trText(t))h.textContent=trText(t)}}
+ crowdUp(t,dt);
+ PR.visible=CR.visible=run>0;PR.position.set(P.x,lift(P.x,P.y,rz),rz);PR.rotation.z=cl(-P.vx*.04,-.7,.7);PR.rotation.x=cl(-P.vy*.04,-.7,.7);AR+=(aim()-AR)*(1-Math.exp(-dt*18));TLR+=(tilt()-TLR)*(1-Math.exp(-dt*18));PR.rotation.y=-AR*.7;
+ if(SA.on){PR.rotation.z=SA.rz;PR.rotation.x=SA.rx}else{const f=follow(PS),w=windup(),v=f.map((x,i)=>x+w[i]);PR.position.x+=v[0];PR.position.y=lift(PR.position.x,P.y+v[1],rz+v[2]);PR.position.z+=v[2];PR.rotation.x+=v[3]-TLR*.5;PR.rotation.z+=v[4]}if(run&&!paused&&ph=='serve'&&srv==1&&!SA.on){PR.position.set(FPR[0]+Math.sin(t/700)*.004,FPR[1]+Math.sin(t/900)*.004,FPR[2]);PR.rotation.set(-.1,-AR*.7,0)}
+  C.sw*=Math.exp(-dt*9);const appr=ph=='rally'&&hitBy==1&&B.vz<0&&B.z<.6;if(appr&&(B.z-C.hz)/Math.max(.5,-B.vz)<.07)C.sw=Math.max(C.sw,.9);
+ if(!C.sa)C.bk+=((appr&&C.sw<.5?1:0)-C.bk)*(1-Math.exp(-dt*10));C.sws+=(C.sw-C.sws)*(1-Math.exp(-dt*35));
+ {const z=C.sa?B.z:cz,f=follow(CS),w=cpuWind(),v=f.map((x,i)=>x+w[i]),x=C.x-v[0]*1.6,zz=z-v[2]*1.6,y=C.y+v[1]*1.6;CR.position.set(x,lift(x,y,zz),zz);
+ CR.rotation.set(cl(-C.vy*.03,-.4,.4)-v[3]*1.2,Math.PI,cl(C.vx*.03,-.4,.4)+v[4]*1.2)}
+ unbury(PR);unbury(CR);
+ if(RP.on)replayPose();else if(run&&!paused&&(ph=='rally'||ph=='point')&&M){RT+=dt;REC.push({t:RT,b:[B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz],p:[PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z],c:[CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z]});while(REC.length&&REC[0].t<RT-7)REC.shift()}
+ for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.m.scale.setScalar(1+f.t*14);f.m.material.opacity=1-f.t/.4;if(f.t>.4){sc.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();FX.splice(i,1)}}
+ let fpv=0;const pt=ph=='point'&&M;pt?(v1.set(lw*1.8,1.3,1.8),v2.set(0,.85,-.2)):(S.ob?(v1.set(2.1+B.x*.15,1.95,3.1),v2.set(-.1+B.x*.1,.8,-.1)):(v1.set(B.x*.25,1.65,3.35),v2.set(B.x*.12,.8,-.3)));if(run&&!paused&&!pt&&((ph=='serve'&&srv==1)||(svCam&&ph=='rally'&&serving&&B.z>.1))){fpv=1;   // サーブは一人称: 目の高さから、球を目で追う
+   v1.set(FPE[0]+Math.sin(t/700)*.005,FPE[1]+Math.sin(t/950)*.004,FPE[2]);
+   if(ph=='serve'&&!tossing)v2.set(-.12,.85,.7);                       // 構え: 台を少し見下ろす
+   else if(ph=='serve'){const f=.55;v2.set(-.12+(B.x+.12)*f,.85+(B.y-.85)*f,.7+(B.z-.7)*f)}   // トス: 球の上昇で顔が上がり、落ちると下がる
+   else v2.set(B.x*.85,B.y*.9,B.z)}                                    // 打った後: 球を追って前を見る
+  if(!run)v1.set(Math.sin(t/3000)*1.5,1.7,3.6);
+ if(RP.on){fpv=0;replayCam(v1,v2)}const k=1-Math.exp(-dt*(RP.on?7:fpv?6:4)),kl=1-Math.exp(-dt*(RP.on?9:fpv?11:4));cam.position.lerp(v1,k);LK.lerp(v2,kl);cam.lookAt(LK);
+ shk*=Math.exp(-dt*9);cam.position.x+=rnd(-1,1)*shk;cam.position.y+=rnd(-1,1)*shk;pun*=Math.exp(-dt*8);cam.fov=base-pun;cam.updateProjectionMatrix();fl.intensity*=Math.exp(-dt*10);
+ {const over=B.y>TY&&Math.abs(B.x)<.7625&&Math.abs(B.z)<1.37,sy=over?TY+.004:.004;SH.visible=run>0&&ph!='idle';SH.position.set(B.x,sy,B.z);SH.scale.setScalar(Math.max(.4,1.3-(B.y-sy)*.5));
+ {const z=$('dz'),on=run>0&&!paused&&ph!='over';z.style.display='none'}$('svp').style.display=run>0&&!paused&&ph=='serve'&&((M?.mode==='online'&&onlineRole==='guest'&&srv===-1)||(onlineRole!=='guest'&&srv===1))&&!tossing?'flex':'none';PMk.visible=!!PM.on&&run>0&&!paused;PATH.visible=run>0&&!paused;TR.visible=run>0&&!paused&&ph=='serve'&&srv==1&&!!tossing;if(TR.visible){TR.position.set(B.x,B.y,B.z);TR.lookAt(cam.position);TR.scale.setScalar(1+Math.max(0,SWEET-au)*6);TR.material.color.set(Math.abs(au-SWEET)<.04?0xffd600:Math.abs(au-SWEET)<.11?0x00c853:0xffffff)}if(PMk.visible){PMk.position.set(PM.x,PM.y,PM.z);PMk.lookAt(cam.position)}}
+ R.render(sc,cam)}
+function genderSelect(){ui(`${hd('カテゴリーを選択','showTitle()')}<div class="pn" style="padding:18px;text-align:center"><h2>どちらのカテゴリーで挑戦する？</h2><div class="row" style="justify-content:center;margin-top:18px"><button class="b go" onclick="S.gender='men';save();nameSetup()">男子</button><button class="b go" onclick="S.gender='women';save();nameSetup()">女子</button></div><small>選択したカテゴリーのランキング・対戦相手が適用されます。</small></div>`)}
+const escH=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function nameSetup(){ui(`${hd('選手登録','genderSelect()')}<div class="pn" style="padding:18px"><label for="playerNameInput">選手名</label><input id="playerNameInput" maxlength="16" placeholder="名前を入力" value="${(S.playerName||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\"/g,'&quot;')}" style="display:block;width:100%;margin:10px 0;padding:13px;border-radius:8px;border:2px solid #55e0ff;background:#07143b;color:white;font-size:18px"><div class="foot">${btn('決定','savePlayerName()','go')}</div></div>`)}
+function savePlayerName(){const el=$('playerNameInput'),v=(el?.value||'').trim();if(!v){pop('名前を入力してね','#ffd740');return}S.playerName=v;save();onboardingCountry()}
+function onboardingCountry(){ui(`${hd('所属国を選択','nameSetup()')}<div class="pn" style="padding:18px"><div class="row" style="justify-content:center">${CT.map((c,i)=>btn(c[0]+' '+c[1],`S.country=${i};save();home()`,'s')).join('')}</div><small>登録が終わったらホーム画面へ進みます。</small></div>`)}
+showTitle();requestAnimationFrame(loop);
+
+/* サーブの球速表示 */
+{const _a=serveHit,_b=cpuServeHit,_c=launch;serveHit=function(){_a.apply(this,arguments);B.mido=0;showSpd(1,'serve')};cpuServeHit=function(){_b.apply(this,arguments);B.mido=0;showSpd(-1,'serve')};launch=function(){_c.apply(this,arguments);B.mido=0;showSpd(1,'serve')}}
+</script>
+<script src="https://cdn.socket.io/4.8.4/socket.io.min.js" integrity="sha384-fBrXvbDtHoeKWJ/hcA6M+YGueiDW+h45I7V6F2kD1S8bOkrF9rZYPLVkCR6BLR/1" crossorigin="anonymous"></script>
+<script>
+/* ---------- Online multiplayer prototype (room relay + host-authoritative rally) ---------- */
+const ONLINE_URL_KEY = 'ttwt_online_server_url';
+let onlineSocket = null;
+let onlineRole = null;
+let onlineRoomCode = '';
+let onlineRoomData = null;
+let onlineLastStatus = '';
+let onlineRemote = { x: 0, y: 1, vx: 0, vy: 0, aim: 0, tilt: 0, rb: 0, sentAt: 0 };
+let onlinePrev = { x: 0, y: 1, at: 0 };
+let onlineSendAccum = 0;
+let onlinePublishAccum = 0;
+let onlineEnded = false;
+let onlineLastGuestPhase = '';
+let onlineServerURL = localStorage.getItem(ONLINE_URL_KEY) || '';
+const onlineFarPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 1.55);
+
+function onlineEsc(v) { return escH(v); }
+function onlineSetStatus(message) { onlineLastStatus = message || ''; const e = $('onlineStatus'); if (e) e.textContent = onlineLastStatus; }
+function onlinePlayerName() { return String(S.playerName || 'Player').trim().slice(0, 16) || 'Player'; }
+function onlineCopyCode(code) { if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => onlineSetStatus('ルームコードをコピーしました。')).catch(() => onlineSetStatus('コードを選択してコピーしてください: ' + code)); else onlineSetStatus('コードを選択してコピーしてください: ' + code); }
+function onlineDisconnect() {
+  if (onlineSocket) {
+    try { if (onlineSocket.connected) onlineSocket.emit('leave_room'); onlineSocket.disconnect(); } catch (_) {}
+  }
+  onlineSocket = null; onlineRole = null; onlineRoomCode = ''; onlineRoomData = null;
+}
+function onlineLobby() {
+  const code = onlineRoomCode || '';
+  const players = onlineRoomData?.players || [];
+  const isConnected = !!(onlineSocket && onlineSocket.connected);
+  const ready = players.find(p => (p.role === onlineRole))?.ready;
+  const playerRows = players.map(p => `<div class="li" style="grid-template-columns:1fr auto"><span>${onlineEsc(p.name)} <small>${p.role === 'host' ? 'ルーム作成者' : '参加者'}</small></span><em>${p.ready ? '準備完了' : '待機中'}</em></div>`).join('');
+  ui(`${hd('オンライン対戦', 'home()')}
+    <div class="pn" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div><div class="lbl">オンラインサーバーURL</div><input id="onlineUrl" type="url" value="${onlineEsc(onlineServerURL)}" placeholder="https://your-server.onrender.com" autocomplete="url" style="width:100%;padding:12px;border-radius:8px;border:2px solid #31539f;background:#07143b;color:white;font-size:15px"></div>
+      <small>サーバー公開後にURLをここへ入力します。URLはこのブラウザに保存されます。</small>
+      <div class="row"><button class="b" onclick="onlineCreateRoom()"><span>ルームを作成</span></button><button class="b g" onclick="onlineQuickMatch()"><span>ランダム対戦</span></button></div>
+      <div><div class="lbl">ルームコードで参加</div><div class="row"><input id="onlineJoinCode" maxlength="6" placeholder="6桁のコード" style="flex:1;min-width:120px;padding:12px;border-radius:8px;border:2px solid #31539f;background:#07143b;color:white;font-size:18px;text-transform:uppercase;letter-spacing:3px"><button class="b" onclick="onlineJoinRoom()"><span>参加</span></button></div></div>
+      <div id="onlineStatus" class="info pn" style="min-width:0">${onlineEsc(onlineLastStatus || (isConnected ? 'サーバーに接続中です。' : 'サーバーURLを設定してルームを作成してください。'))}</div>
+    </div>
+    ${code ? `<div class="pn" style="padding:16px"><div class="lbl">ルームコード</div><div style="font-size:clamp(30px,8vw,48px);letter-spacing:8px;text-align:center;color:var(--gold);font-weight:900">${onlineEsc(code)}</div><div class="row" style="justify-content:center"><button class="b s" onclick="onlineCopyCode('${onlineEsc(code)}')"><span>コードをコピー</span></button></div><div class="list" style="margin-top:12px">${playerRows}</div><small>2人が接続したら、それぞれ「準備完了」を押してください。</small><div class="row" style="justify-content:center;margin-top:12px">${btn(ready ? '準備完了済み' : '準備完了', 'onlineReady()', ready ? 's' : 'go')}${btn('退出する', 'onlineExit()', 'g')}</div></div>` : ''}
+    <small>現在は合言葉ルームの試作版です。レート・ランキング・不正防止はまだ有効ではありません。</small>`, '');
+}
+function onlineReadServerURL() {
+  const e = $('onlineUrl');
+  const value = (e?.value || onlineServerURL || '').trim().replace(/\/$/, '');
+  if (!/^https?:\/\//i.test(value)) { onlineSetStatus('https:// から始まるサーバーURLを入力してください。'); return ''; }
+  onlineServerURL = value; localStorage.setItem(ONLINE_URL_KEY, value); return value;
+}
+function onlineEnsureConnected(action, payload) {
+  const url = onlineReadServerURL(); if (!url) return;
+  if (onlineSocket?.connected) { onlineSocket.emit(action, payload); return; }
+  onlineSetStatus('サーバーへ接続しています…');
+  try { onlineSocket?.disconnect(); } catch (_) {}
+  try { onlineSocket = io(url, { transports: ['websocket', 'polling'], timeout: 10000, reconnection: true, reconnectionAttempts: 5 }); } catch (error) { onlineSetStatus('通信ライブラリを読み込めませんでした。ページを再読み込みしてください。'); return; }
+  onlineSocket.once('connect', () => { onlineSetStatus('サーバーに接続しました。'); onlineSocket.emit(action, payload); });
+  onlineSocket.on('connect_error', err => { onlineSetStatus('接続できません。サーバーURLと公開状態を確認してください。 (' + (err?.message || 'network error') + ')'); });
+  onlineSocket.on('disconnect', reason => { if (M?.mode === 'online' && run) { paused = 1; ui('<h2 class=title>接続が切れました</h2><div class=pn style=padding:16px>サーバーとの接続が切れました。ホームへ戻って再接続してください。</div>'+btn('ホームへ戻る','onlineExit()','go'),'end'); } else onlineSetStatus('サーバーとの接続が切れました。'); });
+  onlineSocket.on('online_error', data => { onlineSetStatus(data?.message || 'オンライン処理でエラーが発生しました。'); onlineLobby(); });
+  onlineSocket.on('room_joined', data => { onlineRole = data.role; onlineRoomCode = data.code; onlineRoomData = data.room; onlineSetStatus('ルームに接続しました。相手を待っています。'); onlineLobby(); });
+  onlineSocket.on('room_update', data => { onlineRoomData = data; if (M?.mode !== 'online' || !run) onlineLobby(); });
+  onlineSocket.on('quick_match_waiting', () => { onlineSetStatus('対戦相手を探しています…'); onlineLobby(); });
+  onlineSocket.on('quick_match_found', data => { onlineRoomCode = data.code; onlineSetStatus('対戦相手が見つかりました。'); });
+  onlineSocket.on('match_start', data => onlineBeginMatch(data));
+  onlineSocket.on('remote_paddle', input => { if (onlineRole !== 'host') return; onlineRemote = { ...onlineRemote, ...input, sentAt: Date.now() }; });
+  onlineSocket.on('game_state', state => { if (onlineRole === 'guest') onlineApplyState(state); });
+  onlineSocket.on('remote_serve', data => { if (onlineRole === 'host') onlineAcceptRemoteServe(data); });
+  onlineSocket.on('room_closed', () => { onlineRole = null; onlineRoomCode = ''; onlineRoomData = null; onlineSetStatus('ルーム作成者が退出したため、ルームは閉じられました。'); onlineLobby(); });
+  onlineSocket.on('opponent_left', () => { if (M?.mode === 'online' && run) { paused = 1; ui('<h2 class=title>相手が退出しました</h2><div class=pn style=padding:16px>対戦相手との接続が切れました。</div>'+btn('ホームへ戻る','onlineExit()','go'),'end'); } else { onlineSetStatus('相手が退出しました。'); onlineRoomData = null; onlineLobby(); } });
+}
+function onlineCreateRoom() { onlineEnsureConnected('create_room', { name: onlinePlayerName() }); }
+function onlineJoinRoom() { const code = ($('onlineJoinCode')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 6) { onlineSetStatus('6桁のルームコードを入力してください。'); return; } onlineEnsureConnected('join_room', { code, name: onlinePlayerName() }); }
+function onlineQuickMatch() { onlineEnsureConnected('quick_match', { name: onlinePlayerName() }); }
+function onlineReady() { if (!onlineSocket?.connected || !onlineRoomCode) { onlineSetStatus('先にルームへ接続してください。'); return; } onlineSocket.emit('ready'); onlineSetStatus('準備完了を送信しました。'); }
+function onlineExit() { onlineDisconnect(); run = 0; paused = 0; ph = 'idle'; $('hud').style.display = 'none'; $('svp').innerHTML = ''; $('pz').style.display = ''; home(); }
+function onlineBeginMatch(data) {
+  onlineRoomCode = data.code || onlineRoomCode;
+  const players = data.players || [];
+  const host = players.find(p => p.role === 'host')?.name || 'Player 1';
+  const guest = players.find(p => p.role === 'guest')?.name || 'Player 2';
+  onlineEnded = false; onlineLastGuestPhase = '';
+  onlineRemote = { x: 0, y: 1, vx: 0, vy: 0, aim: 0, tilt: 0, rb: 0, sentAt: Date.now() };
+  onlinePrev = { x: 0, y: 1, at: performance.now() };
+  const opponent = onlineRole === 'host' ? guest : host;
+  start0({ mode: 'online', L: .65, df: -1, bo: 1, opp: { name: opponent, flag: '🌐', col: '#42a5f5', rank: 0 }, th: TH[S.bg % TH.length] });
+  $('pz').style.display = 'none';
+  if (onlineRole === 'guest') onlineSetStatus('対戦相手に接続しました。相手の視点を共有してプレイします。');
+  else onlineSetStatus('対戦開始！相手のラケット入力を待っています。');
+  if (onlineRole === 'host') onlinePublishState(true);
+}
+function onlinePublishState(force = false) {
+  if (onlineRole !== 'host' || !onlineSocket?.connected || M?.mode !== 'online' || !run) return;
+  const state = {
+    b: [B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz],
+    p: [P.x,P.y,P.vx,P.vy,P.bx,P.by,P.bz],
+    c: [C.x,C.y,C.vx,C.vy],
+    score: [ps,cs,setP,setC,setNo,srv,rally,mxr],
+    phase: ph, serving, hitBy, paused: !!paused,
+    racket: [PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z,
+             CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z],
+  };
+  onlineSocket.emit('game_state', state);
+}
+function onlineApplyState(state) {
+  if (!state || M?.mode !== 'online' || onlineRole !== 'guest') return;
+  if (Array.isArray(state.b) && state.b.length >= 9) [B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz] = state.b;
+  if (Array.isArray(state.p) && state.p.length >= 7) [P.x,P.y,P.vx,P.vy,P.bx,P.by,P.bz] = state.p;
+  if (Array.isArray(state.c) && state.c.length >= 4) [C.x,C.y,C.vx,C.vy] = state.c;
+  if (Array.isArray(state.score) && state.score.length >= 8) [ps,cs,setP,setC,setNo,srv,rally,mxr] = state.score;
+  if (state.phase) ph = state.phase;
+  if (state.serving != null) serving = state.serving;
+  if (state.hitBy != null) hitBy = state.hitBy;
+  if (Array.isArray(state.racket) && state.racket.length >= 12) {
+    PR.position.set(state.racket[0],state.racket[1],state.racket[2]); PR.rotation.set(state.racket[3],state.racket[4],state.racket[5]);
+    CR.position.set(state.racket[6],state.racket[7],state.racket[8]); CR.rotation.set(state.racket[9],state.racket[10],state.racket[11]);
+  }
+  if (state.phase !== onlineLastGuestPhase || state.phase === 'serve') { hud(); onlineLastGuestPhase = state.phase; }
+  if (state.phase === 'over' && !onlineEnded) onlineGuestEnd();
+}
+function onlineGuestEnd() {
+  onlineEnded = true; $('hud').style.display = 'none';
+  const win = setC > setP;
+  if (win) { S.w++; S.st++; S.best=Math.max(S.best,S.st); S.pts+=10+Math.round((M?.L||.65)*10); } else { S.l++; S.st=0; }
+  S.rec=[...(S.rec||[]),win?1:0].slice(-50); save();
+  ui(`<h1 class="${win ? '' : 'lose'}">${win ? 'WIN!' : 'LOSE'}</h1><div class="pn" style="padding:16px;text-align:center"><div class="big">${cs} - ${ps}</div><div>オンライン対戦終了</div><small>この試作版ではオンライン戦績・レートはまだ保存しません。</small></div><div class="row" style="justify-content:center">${btn('ホームへ戻る','onlineExit()','go')}</div>`, 'end');
+}
+function onlineGuestFrame(dt) {
+  if (onlineRole !== 'guest' || M?.mode !== 'online' || !run) return;
+  const old = onlinePrev, now = performance.now();
+  ray.setFromCamera(ptr, cam);
+  const hit = ray.ray.intersectPlane(onlineFarPlane, v3);
+  if (hit) {
+    const x = cl(v3.x, -1.5, 1.5), y = cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
+    const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
+    onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
+    C.x = x; C.y = y; C.vx = vx; C.vy = vy;
+    onlinePrev = { x, y, at: now };
+  }
+  onlineSendAccum += dt;
+  if (onlineSendAccum >= .05 && onlineSocket?.connected) {
+    onlineSendAccum = 0;
+    onlineSocket.emit('paddle_input', onlineRemote);
+  }
+  const showServe = ph === 'serve' && srv === -1;
+  $('svp').style.display = showServe ? 'flex' : 'none';
+  $('pz').style.display = 'none';
+}
+function onlineGuestServe(index) {
+  if (onlineRole !== 'guest' || !onlineSocket?.connected || ph !== 'serve' || srv !== -1) return;
+  S.sv = index; save(); onlineSocket.emit('remote_serve', { serveIndex: index });
+  $('hint').textContent = 'サーブを送信しました。';
+  $('svp').style.display = 'none';
+}
+function onlineAcceptRemoteServe(data) {
+  if (onlineRole !== 'host' || M?.mode !== 'online' || ph !== 'serve' || srv !== -1) return;
+  const t = SVT[Math.max(0, Math.min(9, data?.serveIndex | 0))] || SVT[0];
+  B.x = rnd(-.42,.42); B.y = 1.25; B.z = -1.5;
+  B.vx = rnd(-.35,.35); B.vy = t.vy || -.35; B.vz = Math.max(2.7, Math.abs(t.vz));
+  B.wx = t.wx; B.wy = -(t.wy || 0); B.wz = 0;
+  hitBy = -1; bs = []; serving = 1; ph = 'rally'; C.hz = -1.35;
+  setCpu(); hud(); $('hint').textContent = '';
+  pop(t.n + ' サーブ', '#80d8ff'); snd(500,.08,'square',.1,300); onlinePublishState(true);
+}
+function onlineRemoteHit() {
+  const q = onlineRemote;
+  const dx = B.x - q.x, dy = B.y - q.y, vx = q.vx, vy = q.vy;
+  const speed = Math.hypot(vx,vy), off = Math.hypot(dx,dy)*.6, high = B.y > TY + .28;
+  let ty='n', o={ tx:vx*.1+dx*1.5, D:cl(.6+speed*.05+Math.max(vy,0)*.02,.6,1.15), vm:5.5+speed*.35, wx:30, wy:0 };
+  if(speed>8 && high){ty='smash';o.vm=Math.min(15,12+(speed-8)*.4);o.D=.95;o.wx=20;}
+  else if(vy>1.5&&speed>3.5){ty='drive';o.vm=7+speed*.45;o.D=1.05;o.wx=90+speed*8;}
+  else if(vy<-1.5&&speed>1.5){ty='cut';o.vm=4.5+speed*.25;o.D=.6;o.wx=-110;}
+  else if(speed<2.5&&vy>.2){ty='lob';o.vm=3;o.D=1.2;o.wx=-20;}
+  if(Math.abs(vx)>6&&Math.abs(vx)>Math.abs(vy)){o.wy=-vx*14;if(ty==='n')ty='side';}
+  const cls=ty==='n'&&o.wy?'side':ty, key=q.aim<0?'A':q.aim>0?'D':q.tilt>0?'W':q.tilt<0?'S':null;
+  if(key){const table=TQ[key][cls];if(table){ty=table[2];o.vm=table[3]*(.9+Math.min(speed,8)*.025);o.D=table[4];o.wx=table[5];o.wy=table[6];}}
+  const rb=RB[Math.max(0,Math.min(RB.length-1,q.rb|0))];o.wx*=rb.sp;o.wy=(o.wy||0)*rb.sp;o.vm*=rb.v;if(rb.rev)o.wx=-B.wx*.7/SPIN;
+  const sweet=off<.05;o.wx+=cl(dy,-.15,.15)*320;o.wy=(o.wy||0)+cl(dx,-.15,.15)*-130;o.vm*=1-Math.min(off,.2)*1.6;
+  if(q.aim)o.tx=q.aim*.55+dx*.5;if(off>.17){o.tx+=rnd(-.25,.25);o.D+=rnd(-.3,.3);}
+  swing(CS,ty,1);shoot(B,-1,o);B.mido=0;B.mc=0;
+  afterHit(-1,ty,speed);hs=Math.min(.085,(ty==='smash'?.07:.02)+speed*.004)*(sweet?1.4:1);
+  if(ty==='n'&&off<.05&&speed>3)pop('NICE SHOT!','#b9f6ca');
+}
+
+// Extend the existing menu without replacing its other cards or gameplay systems.
+const onlineOriginalHome = home;
+home = function() {
+  onlineOriginalHome();
+  const grid = document.querySelector('#m .grid');
+  if (grid && !document.getElementById('onlineTile')) {
+    grid.insertAdjacentHTML('beforeend', `<button id="onlineTile" class="pn tile pu" onclick="onlineLobby()"><b>ONLINE</b><span>オンライン対戦・ルーム参加</span><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="30" r="13" fill="#7ee7ff"/><circle cx="27" cy="50" r="9" fill="#fff"/><circle cx="93" cy="50" r="9" fill="#fff"/><path d="M44 75Q60 43 76 75M12 78Q27 53 42 78M78 78Q93 53 108 78" fill="none" stroke="#7ee7ff" stroke-width="7" stroke-linecap="round"/></svg></button>`);
+  }
+};
+
+// Preserve the original local CPU mode. Online mode replaces only the opponent's hit handling.
+const onlineOriginalHits = hits;
+hits = function() {
+  if (M?.mode !== 'online' || onlineRole !== 'host') return onlineOriginalHits();
+  if (ph !== 'rally') return;
+  const ok = bs.length >= (serving ? 2 : 1);
+  if (hitBy === -1 && B.vz > 0 && ok && B.z > .08 && B.z < 1.8 && Math.hypot(B.x-P.x,B.y-P.y)<.29 && B.z-rz>-.15 && B.z-rz<.35 && (B.y>TY+.02 || Math.abs(B.z)>1.4)) {
+    playerHit();
+  } else if (hitBy === 1 && B.vz < 0 && ok && B.z < -1.02 && B.z > -1.85 && Date.now()-onlineRemote.sentAt < 700 && Math.hypot(B.x-onlineRemote.x,B.y-onlineRemote.y)<.29 && Math.abs(B.z+1.55)<.42 && (B.y>TY+.02 || Math.abs(B.z)>1.4)) {
+    onlineRemoteHit();
+  }
+};
+
+const onlineOriginalNextServe = nextServe;
+nextServe = function() {
+  onlineOriginalNextServe();
+  if (M?.mode === 'online' && onlineRole === 'host' && srv === -1) {
+    Q = Q.filter(item => item.f !== cpuServe);
+    $('hint').textContent = '相手のサーブを待っています';
+  }
+  if (M?.mode === 'online' && onlineRole === 'guest') {
+    $('hint').textContent = srv === -1 ? 'サーブを選択してください' : '相手のサーブです';
+  }
+};
+
+const onlineOriginalSvRender = svRender;
+svRender = function() {
+  if (M?.mode === 'online' && onlineRole === 'guest' && ph === 'serve' && srv === -1) {
+    $('svp').innerHTML = SVT.map((t,i)=>`<button class="b s" onclick="onlineGuestServe(${i})">${trText(t.n)}</button>`).join('');
+    return;
+  }
+  onlineOriginalSvRender();
+};
+
+const onlineOriginalHud = hud;
+hud = function() {
+  if (M?.mode !== 'online' || onlineRole !== 'guest') return onlineOriginalHud();
+  $('svb').textContent = trText('オンライン対戦');
+  const guestName = onlineRoomData?.players?.find(p=>p.role==='guest')?.name || onlinePlayerName();
+  const hostName = onlineRoomData?.players?.find(p=>p.role==='host')?.name || M.opp.name;
+  const row=(n,sets,pt,sv)=>`<div class="sr ${sv?'sv':''}"><span>${onlineEsc(n)}</span><em>${M.bo>1?sets:''}</em><b>${pt}</b></div>`;
+  $('sc').innerHTML = `<div class="sb">${row(guestName,setC,cs,srv===-1)+row(hostName,setP,ps,srv===1)}</div>`;
+  $('info').innerHTML = `🌐 ${onlineEsc(hostName)}<br>オンライン対戦<br>ラリー ${rally}`;
+  boardDraw(); svRender();
+};
+
+const onlineOriginalUpd = upd;
+upd = function(dt) {
+  if (M?.mode === 'online' && onlineRole === 'guest') { onlineGuestFrame(dt); return; }
+  onlineOriginalUpd(dt);
+  if (M?.mode === 'online' && onlineRole === 'host') {
+    // The remote player's paddle is controlled by input relayed from the guest.
+    C.x = onlineRemote.x; C.y = onlineRemote.y; C.vx = onlineRemote.vx; C.vy = onlineRemote.vy;
+    onlinePublishAccum += dt;
+    if (onlinePublishAccum >= .05) { onlinePublishAccum = 0; onlinePublishState(); }
+  }
+};
+
+// A guest's remote serve buttons are rendered by svRender; keep their bar visible on the far side turn.
+const onlineOriginalStart0 = start0;
+start0 = function(c) {
+  onlineOriginalStart0(c);
+  if (c?.mode === 'online') {
+    onlineEnded = false;
+    $('pz').style.display = 'none';
+    if (onlineRole === 'guest') hud();
+  }
+};
+
+// Keep lobby accessible from the title and return to it when the network menu is opened.
+
+addEventListener('pointerdown', e => { if (onlineRole === 'guest' && M?.mode === 'online' && !e.target.closest('#svp')) e.stopImmediatePropagation(); }, true);
+
+addEventListener('pointerdown', e => { if (onlineRole === 'guest' && M?.mode === 'online' && !e.target.closest('#svp')) e.stopImmediatePropagation(); }, true);
+
+const onlineOriginalQuit = quit;
+quit = function() {
+  if (M?.mode === 'online') onlineDisconnect();
+  $('pz').style.display = '';
+  onlineOriginalQuit();
+};
+const onlineOriginalEndM = endM;
+endM = function() {
+  if (M?.mode !== 'online' || onlineRole !== 'host') return onlineOriginalEndM();
+  onlineOriginalEndM();
+  const win = setP > setC;
+  ui(`<h1 class="${win?'':'lose'}">${win?'WIN!':'LOSE'}</h1><div class="pn" style="padding:16px;text-align:center"><div class="big">${ps} - ${cs}</div><div>オンライン対戦終了</div><small>オンラインの勝敗をローカル戦績に記録しました。レート・公式ランキングはまだ未実装です。</small></div><div class="row" style="justify-content:center">${btn('ホームへ戻る','quit()','go')}</div>`, 'end');
+  onlinePublishState(true);
+};
+
+</script>
+</body></html>
