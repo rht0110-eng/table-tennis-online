@@ -647,7 +647,7 @@ let onlinePublishAccum = 0;
 let onlineEnded = false;
 let onlineLastGuestPhase = '';
 let onlineServerURL = localStorage.getItem(ONLINE_URL_KEY) || 'https://table-tennis-online-server-xk6j.onrender.com';
-const onlineFarPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1.55);
+const onlineFarPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 1.55);
 
 function onlineEsc(v) { return escH(v); }
 function onlineSetStatus(message) { onlineLastStatus = message || ''; const e = $('onlineStatus'); if (e) e.textContent = onlineLastStatus; }
