@@ -67,7 +67,7 @@ function stepBall(r,dt){
   if(mn===dT){b.y=TY+BR;if(b.vy<0)b.vy*=-.5;}else if(mn===dB){b.y=TY-.06-BR;if(b.vy>0)b.vy*=-.5;}else if(mn===dX){b.x=Math.sign(b.x)*(.7625+BR);b.vx*=-.5;}else{b.z=Math.sign(b.z)*(1.37+BR);b.vz*=-.5;}
  }
  if(b.pz*b.z<0&&b.y-BR<NT&&b.y>TY-.05&&Math.abs(b.x)<.92){b.z=b.pz;b.vz*=-.25;b.vx*=.6;b.vy=Math.max(b.vy,0)*.5;scorePoint(r,opposite(g.hitBy));}
- else if(b.y<BR&&b.vy<0){b.y=BR;b.vy*=-.5;b.vx*=.9;b.vz*=.9;scorePoint(r,opposite(g.hitBy));}
+ else if(b.y<BR&&b.vy<0){b.y=BR;b.vy*=-.5;b.vx*=.9;b.vz*=.9;const need=g.serving?2:1;scorePoint(r,g.bounces>=need?g.hitBy:opposite(g.hitBy));}
 }
 function shotFor(g,side){
  const q=g.paddles[side===1?'host':'guest'],b=g.ball,dx=b.x-q.x,dy=b.y-q.y,vx=q.vx,vy=q.vy,s=Math.hypot(vx,vy),off=Math.hypot(dx,dy)*.6,high=b.y>TY+.28;
@@ -102,7 +102,7 @@ function tryHit(r){
  if((side===1&&b.vz<=0)||(side===-1&&b.vz>=0))return;
  const depth=side===1?(b.z>.08&&b.z<1.8&&Math.abs(b.z-1.55)<.42):(b.z<-1.02&&b.z>-1.85&&Math.abs(b.z+1.55)<.42);
  if(depth&&Math.hypot(b.x-q.x,b.y-q.y)<.29&&(b.y>TY+.02||Math.abs(b.z)>1.4)){shootBall(g,side);return;}
- if(side===1&&b.z>1.86)scorePoint(r,g.hitBy);else if(side===-1&&b.z< -1.86)scorePoint(r,g.hitBy);
+ if((side===1&&b.z>1.86)||(side===-1&&b.z< -1.86)){const need=g.serving?2:1;scorePoint(r,g.bounces>=need?g.hitBy:opposite(g.hitBy));}
 }
 function finishPoint(r,now){
  const g=r.game;if(g.phase!=='point'||now-g.phaseAt<950)return;
