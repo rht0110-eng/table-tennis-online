@@ -304,9 +304,9 @@ function step(b,dt,m){b.pz=b.z;const py=b.y,v=Math.hypot(b.vx,b.vy,b.vz),om=Math
  if(b.pz*b.z<0&&b.y-BR<NT&&b.y>TY-.05&&Math.abs(b.x)<.92){if(m==2&&b.y-BR>NT-.03&&Math.random()<.7){b.vz*=.5;b.vy=Math.abs(b.vy)*.5+.9;b.vx+=rnd(-.6,.6);onNet()}else{b.z=b.pz;b.vz*=-.25;b.vx*=.6;b.vy=Math.max(b.vy,0)*.5;if(m==2)snd(200,.08,'triangle',.1)}}
  else if(m==2&&b.y<BR&&b.vy<0){b.y=BR;b.vy*=-.5;b.vx*=.9;b.vz*=.9;onF()}}
 function shoot(b,h,o){const d=-h,ty=TY+BR;let D=cl(o.D,.3,1.33),vm=o.vm,tx=cl(o.tx,-.7,.7),vx,vy;
- for(let a=0;a<8;a++){const tz=d*D;let t=Math.abs(tz-b.z)/vm,yn=9;vy=.5*G*t+(ty-b.y)/t;vx=(tx-b.x)/t;
-  for(let i=0;i<10;i++){const s={x:b.x,y:b.y,z:b.z,vx,vy,vz:d*vm,wx:d*o.wx*SPIN,wy:o.wy*SPIN,wz:0,mc:o.mc};let q=0;yn=9;
-   for(let k=0;k<400;k++){step(s,H,0);q+=H;if(s.pz*s.z<0)yn=s.y;if(s.vy<0&&s.y<=ty)break}
+ for(let a=0;a<5;a++){const tz=d*D;let t=Math.abs(tz-b.z)/vm,yn=9;vy=.5*G*t+(ty-b.y)/t;vx=(tx-b.x)/t;
+  for(let i=0;i<4;i++){const s={x:b.x,y:b.y,z:b.z,vx,vy,vz:d*vm,wx:d*o.wx*SPIN,wy:o.wy*SPIN,wz:0,mc:o.mc};let q=0;yn=9;
+   for(let k=0;k<180;k++){step(s,H,0);q+=H;if(s.pz*s.z<0)yn=s.y;if(s.vy<0&&s.y<=ty)break}
    vy+=(D-d*s.z)*G/(2*vm);vx+=(tx-s.x)/Math.max(q,.1)}
   if(yn>NT+BR+.03)break;D=Math.min(1.33,D+.1);vm*=.88}
  b.vx=vx;b.vy=vy;b.vz=d*vm;b.wx=d*o.wx*SPIN;b.wy=o.wy*SPIN;b.wz=0;b.mc=o.mc||0}
@@ -780,7 +780,7 @@ function onlineGuestFrame(dt) {
   ray.setFromCamera(ptr, cam);
   const hit = ray.ray.intersectPlane(onlineFarPlane, v3);
   if (hit || keyboardPaddleActive()) {
-    const x = keyboardPaddleActive()?cl(onlineRemote.x+(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(-v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
+    const x = keyboardPaddleActive()?cl(onlineRemote.x-(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(-v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
     const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
     onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: -aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
     C.x = x; C.y = y; C.vx = vx; C.vy = vy;
