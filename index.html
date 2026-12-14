@@ -622,6 +622,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
  if(!C.sa)C.bk+=((appr&&C.sw<.5?1:0)-C.bk)*(1-Math.exp(-dt*10));C.sws+=(C.sw-C.sws)*(1-Math.exp(-dt*35));
  {const z=C.sa?B.z:cz,f=follow(CS),w=cpuWind(),v=f.map((x,i)=>x+w[i]),x=C.x-v[0]*1.6,zz=z-v[2]*1.6,y=C.y+v[1]*1.6;CR.position.set(x,lift(x,y,zz),zz);
  CR.rotation.set(cl(-C.vy*.03,-.4,.4)-v[3]*1.2,Math.PI,cl(C.vx*.03,-.4,.4)+v[4]*1.2);if(M?.mode==='online'&&(onlineRole==='guest'||onlineRole==='host')){const q=onlineRole==='guest'?{aim:aim(),tilt:tilt()}:onlineRemote;CR.rotation.y=Math.PI+(q.aim||0)*.7;CR.rotation.x-= (q.tilt||0)*.5}}
+ if(M?.mode==='online'&&onlineRole==='guest'&&onlineHostRacketPose){const r=onlineHostRacketPose;PR.position.set(r[0],r[1],r[2]);PR.rotation.set(r[3],r[4],r[5]);}
  unbury(PR);unbury(CR);
  if(RP.on)replayPose();else if(run&&!paused&&(ph=='rally'||ph=='point')&&M){RT+=dt;REC.push({t:RT,b:[B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz],p:[PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z],c:[CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z]});while(REC.length&&REC[0].t<RT-7)REC.shift()}
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.m.scale.setScalar(1+f.t*14);f.m.material.opacity=1-f.t/.4;if(f.t>.4){sc.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();FX.splice(i,1)}}
@@ -660,6 +661,7 @@ let onlinePrev = { x: 0, y: 1, at: 0 };
 let onlineSendAccum = 0;
 let onlinePublishAccum = 0;
 let onlineGuestSnapshots = [];
+let onlineHostRacketPose = null;
 let onlineEnded = false;
 let onlineLastGuestPhase = '';
 let onlineServerURL = localStorage.getItem(ONLINE_URL_KEY) || 'https://table-tennis-online-server-xk6j.onrender.com';
@@ -729,7 +731,7 @@ function onlineBeginMatch(data) {
   const players = data.players || [];
   const host = players.find(p => p.role === 'host')?.name || 'Player 1';
   const guest = players.find(p => p.role === 'guest')?.name || 'Player 2';
-  onlineEnded = false; onlineLastGuestPhase = ''; onlineGuestSnapshots = [];
+  onlineEnded = false; onlineLastGuestPhase = ''; onlineGuestSnapshots = []; onlineHostRacketPose = null;
   onlineRemote = { x: 0, y: 1, vx: 0, vy: 0, aim: 0, tilt: 0, rb: 0, sentAt: Date.now() };
   onlinePrev = { x: 0, y: 1, at: performance.now() };
   const opponent = onlineRole === 'host' ? guest : host;
@@ -785,14 +787,13 @@ function onlineApplyState(state) {
   if (!state || M?.mode !== 'online' || onlineRole !== 'guest') return;
   if (Array.isArray(state.b) && state.b.length >= 9) { onlineGuestSnapshots.push({ at: performance.now(), b: state.b.slice(0,9) }); if (onlineGuestSnapshots.length > 8) onlineGuestSnapshots.shift(); }
   if (Array.isArray(state.p) && state.p.length >= 7) [P.x,P.y,P.vx,P.vy,P.bx,P.by,P.bz] = state.p;
-  if (Array.isArray(state.c) && state.c.length >= 4) [C.x,C.y,C.vx,C.vy] = state.c;
   if (Array.isArray(state.score) && state.score.length >= 8) [ps,cs,setP,setC,setNo,srv,rally,mxr] = state.score;
   if (state.phase) ph = state.phase;
   if (state.serving != null) serving = state.serving;
   if (state.hitBy != null) hitBy = state.hitBy;
   if (Array.isArray(state.racket) && state.racket.length >= 12) {
-    PR.position.set(state.racket[0],state.racket[1],state.racket[2]); PR.rotation.set(state.racket[3],state.racket[4],state.racket[5]);
-    CR.position.set(state.racket[6],state.racket[7],state.racket[8]); CR.rotation.set(state.racket[9],state.racket[10],state.racket[11]);
+    // The host racket is the guest's opponent. The guest's own racket remains local.
+    onlineHostRacketPose = state.racket.slice(0, 6);
   }
   if (state.phase !== onlineLastGuestPhase) { hud(); onlineLastGuestPhase = state.phase; }
   if (state.phase === 'over' && !onlineEnded) onlineGuestEnd();
