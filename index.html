@@ -339,7 +339,7 @@ function step(b,dt,m){
   const ux=b.vx+b.wz*RR,uz=b.vz-b.wx*RR,g=Math.min(.4,.25*jn/Math.max(Math.hypot(ux,uz),.001)),dx=-g*ux,dz=-g*uz;
   b.vx+=dx;b.vz+=dz;b.wx-=1.5*dz/RR;b.wz+=1.5*dx/RR;
   if(m==2&&(Math.abs(ix)>.735||Math.abs(iz)>1.355)){b.vy*=.9;b.vx+=rnd(-.12,.12);b.vz+=rnd(-.12,.12);onEdge()}
-  if(m==2&&b.mido&&b.z<0){b.mido=0;b.vz=cl(Math.abs(b.vz)*.4+1.3,1.7,3.2);b.vy=Math.max(b.vy,2.9);b.vx*=.4;b.wx*=-.25;pop('BACK SPIN!','#80d8ff');snd(1200,.2,'sine',.12,300)}
+  if((m==2||m==1)&&b.mido&&b.z<0){b.mido=0;b.midoBack=1;b.vz=cl(Math.abs(b.vz)*.4+1.3,1.7,3.2);b.vy=Math.max(b.vy,2.9);b.vx*=.4;b.wx*=-.25;if(m==2){pop('BACK SPIN!','#80d8ff');snd(1200,.2,'sine',.12,300)}}
   if(m==2)onB(b.z<0?-1:1);
  }else if(Math.abs(b.x)<.7625+BR&&Math.abs(b.z)<1.37+BR&&b.y<TY+BR&&b.y>TY-.06-BR){
   const dB=b.y-(TY-.06-BR),dX=.7625+BR-Math.abs(b.x),dZ=1.37+BR-Math.abs(b.z),dT=TY+BR-b.y,mn=Math.min(dB,dX,dZ,dT);
@@ -359,7 +359,7 @@ function shoot(b,h,o){const d=-h,ty=TY+BR;let D=cl(o.D,.3,1.33),vm=o.vm,tx=cl(o.
    for(let k=0;k<180;k++){step(s,H,0);q+=H;if(s.pz*s.z<0)yn=s.y;if(s.vy<0&&s.y<=ty)break}
    vy+=(D-d*s.z)*G/(2*vm);vx+=(tx-s.x)/Math.max(q,.1)}
   if(yn>NT+BR+.03)break;D=Math.min(1.33,D+.1);vm*=.88}
- b.vx=vx;b.vy=vy;b.vz=d*vm;b.wx=d*o.wx*SPIN;b.wy=o.wy*SPIN;b.wz=0;b.mc=o.mc||0}
+ b.vx=vx;b.vy=vy;b.vz=d*vm;b.wx=d*o.wx*SPIN;b.wy=o.wy*SPIN;b.wz=0;b.mc=o.mc||0;b.midoBack=0}
 /* ---------- rules ---------- */
 function onNet(){if(ph!='rally')return;pop('NET IN!','#fff');snd(300,.15,'triangle',.12,500);if(serving&&bs.length>=1){ph='point';pop('LET（やり直し）','#fff');Q0(1.2,nextServe)}}
 function onEdge(){if(ph!='rally')return;pop('EDGE!','#ffd740');snd(900,.06,'square',.1,400)}
@@ -392,13 +392,42 @@ function cpuServeHit(){B.y=1.3;B.vx=C.sv.vx;B.vy=C.sv.vy;B.vz=C.sv.vz;B.wx=C.sv.
 /* ---------- CPU AI ---------- */
 const RB=[{n:'裏ソフト',sp:1,v:1,d:'標準。回転もスピードもバランス型'},{n:'粘着',sp:1.4,v:.94,d:'回転が強くかかる。スピードはやや落ちる'},{n:'表ソフト',sp:.65,v:1.1,d:'回転は少なめ。球が速くて素直'},{n:'粒高',sp:0,v:.86,rev:1,d:'相手の回転を逆にして返す。変化球向き'},{n:'midoridori 紅',sp:2.3,v:1.06,mido:1,d:'桜柄・赤。回転えぐい／スマッシュ+150km/h／カット・ネット際の球が戻ってくる'},{n:'midoridori 紫',sp:2.3,v:1.06,mido:1,d:'桜柄・黒紫。性能は紅と同じ'}];
 const DFN=['かんたん','ふつう','むずかしい','つよい','最強'],DFL=[.2,.5,.75,.95,1.15],DFC=['#66bb6a','#42a5f5','#ffa726','#ef5350','#ab47bc'];
-function cpp(L){const q=Math.min(L,1),z=1-q;return{spd:(2.5+11*Math.pow(L,1.15))*.85,rc:Math.max(.04,.24-.2*q),pi:.035+.055*z,ex:.03+.28*Math.pow(z,1.6),ey:.02+.18*Math.pow(z,1.6),fm:.1+.6*z,R:.17+.035*Math.min(L,1.1),pm:.04+.2*z*z}}   // CPUの強さ: 足の速さ・反応・狙いのズレ・ミス率(最強でも約7%ミス)
+function eliteCPU(){return cl((Math.min(M?.L||0,1)-.68)/.27,0,1)}
+function cpp(L){const q=Math.min(L,1),z=1-q,e=cl((q-.68)/.27,0,1);return{spd:(2.5+11*Math.pow(L,1.15))*.85*(1+.42*e),rc:Math.max(.025,.24-.2*q-.018*e),pi:(.035+.055*z)*(1-.3*e),ex:(.03+.28*Math.pow(z,1.6))*(1-.58*e),ey:(.02+.18*Math.pow(z,1.6))*(1-.58*e),fm:(.1+.6*z)*(1-.18*e),R:.17+.035*Math.min(L,1.1)+.035*e,pm:.04+.2*z*z}}   // 上位ランクほど速く、反応が鋭く、予測が正確
 function planSide(){const L=M.L,px=P.x+P.vx*.12;let sd=Math.abs(px)<.18?C.coin:-Math.sign(px);if(L<.3&&C.r2<.6)sd=C.coin;if(L>.6&&C.r1<.18)sd=-sd;return sd}
-function setCpu(){const p=cpp(M.L);C.next=['n',1];C.rn=[0,1,2,3,4,5,6,7].map(()=>Math.random());C.rn.push(gs());C.coin=Math.random()<.5?-1:1;C.r1=Math.random();C.r2=Math.random();C.side=planSide();C.rc=p.rc;C.pi=p.pi;C.pt=0;C.hz=-.7-rnd(0,.5);C.e={x:gs()*2*p.ex,y:gs()*2*p.ey};if(serving){C.e.x*=.5;C.e.y*=.5;C.rc*=.7}}   // サーブレシーブは狙いのズレを半分に
+function setCpu(){const p=cpp(M.L),e=eliteCPU(),incoming=Math.hypot(B.vx,B.vy,B.vz);C.next=['n',1];C.rn=[0,1,2,3,4,5,6,7].map(()=>Math.random());C.rn.push(gs());C.coin=Math.random()<.5?-1:1;C.r1=Math.random();C.r2=Math.random();C.side=planSide();C.rc=p.rc;C.pi=p.pi;C.pt=0;C.hz=-.7-rnd(0,.5);C.e={x:gs()*2*p.ex,y:gs()*2*p.ey};C.fastMiss=incoming>22&&e>.35&&Math.random()<.3*e;C.fastMissX=(Math.random()<.5?-1:1)*(.34+.12*e);C.fastMissY=(Math.random()<.5?-1:1)*(.12+.08*e);if(serving){C.e.x*=.5;C.e.y*=.5;C.rc*=.7}}   // 強打には上位CPUも一定確率で反応が遅れる
 /* ボールの軌道を物理シミュレーションで先読みし、打つ位置(C.hz)での到達点へ向かう */
-function pred(){if(B.z>0)C.side=planSide();const p=cpp(M.L),hz=C.hz,s={x:B.x,y:B.y,z:B.z,vx:B.vx,vy:B.vy,vz:B.vz,wx:B.wx,wy:B.wy,wz:B.wz},f=cl((B.z-hz)/1.6,p.fm,1);let nb=Math.max(0,(serving?2:1)-bs.length),px=s.x,py=s.y;
- for(let k=0;k<500;k++){px=s.x;py=s.y;const v0=s.vy;step(s,H,1);if(s.z<=hz||s.vz>0)break;if(v0<0&&s.vy>0){if(nb--<=0){s.x=px;s.y=py;C.hz=cl(Math.max(C.hz,s.z+.08),-1.2,-.5);break}}}   // 球が失速して2バウンドしそうなら、その手前で拾う
- C.tg.x=cl(s.x+C.e.x*f,-1.5,1.5);C.tg.y=cl(s.y+C.e.y*f,.45,1.6)}
+function pred(){
+ if(B.z>0)C.side=planSide();
+ const p=cpp(M.L),elite=eliteCPU(),hz=C.hz,s={x:B.x,y:B.y,z:B.z,vx:B.vx,vy:B.vy,vz:B.vz,wx:B.wx,wy:B.wy,wz:B.wz,mido:B.mido,midoBack:B.midoBack},f=cl((B.z-hz)/1.6,p.fm,1);
+ let nb=Math.max(0,(serving?2:1)-bs.length),px=s.x,py=s.y,returning=!!s.midoBack;
+ for(let k=0;k<650;k++){
+  const oldX=s.x,oldY=s.y,oldZ=s.z,v0=s.vy;
+  step(s,H,1);
+  if(s.midoBack)returning=true;
+  if(returning){
+   // 特殊カットで戻ってきた球は、CPU側の打点ラインをもう一度通過するまで追跡。
+   if(oldZ<=hz&&s.z>=hz){
+    const u=cl((hz-oldZ)/Math.max(s.z-oldZ,1e-9),0,1);
+    s.x=oldX+(s.x-oldX)*u;s.y=oldY+(s.y-oldY)*u;s.z=hz;break;
+   }
+   if(s.z>=-.035||s.y<.16)break;
+   continue;
+  }
+  if(s.mido&&elite>=.55){
+   // 上位選手だけは、通常の打点を通過しても特殊バウンドまで読み切る。
+   if(s.z<-1.52||s.y<.16)break;
+   continue;
+  }
+  if(s.z<=hz||s.vz>0)break;
+  if(v0<0&&s.vy>0){
+   if(nb--<=0){s.x=px;s.y=py;C.hz=cl(Math.max(C.hz,s.z+.08),-1.2,-.5);break}
+  }
+  px=s.x;py=s.y;
+ }
+ C.tg.x=cl(s.x+C.e.x*f,-1.5,1.5);C.tg.y=cl(s.y+C.e.y*f,.45,1.6);
+ if(C.fastMiss&&Math.hypot(B.vx,B.vy,B.vz)>22){C.tg.x=cl(C.tg.x+C.fastMissX,-1.5,1.5);C.tg.y=cl(C.tg.y+C.fastMissY,.45,1.6)}
+}
 function hits(){
  if(ph!='rally')return;
  const ok=bs.length>=(serving?2:1);
@@ -408,7 +437,9 @@ function hits(){
  const rx=Number.isFinite(CR.position.x)?CR.position.x:C.x;
  const ry=Number.isFinite(CR.position.y)?CR.position.y:C.y;
  const rzCpu=Number.isFinite(CR.position.z)?CR.position.z:cz;
- if(hitBy==1&&B.vz<0&&ok&&B.z<-.08&&B.z>-1.9&&Math.hypot(B.x-rx,B.y-ry)<Math.max(.20,C.R+.045)&&Math.abs(B.z-rzCpu)<.14&&(B.y>TY-.005||Math.abs(B.z)>1.4))cpuHit();
+ const canReadBackSpin=!!B.midoBack&&eliteCPU()>=.55;
+ const movingIntoCpu=B.vz<0||canReadBackSpin;
+ if(hitBy==1&&movingIntoCpu&&ok&&B.z<-.08&&B.z>-1.9&&Math.hypot(B.x-rx,B.y-ry)<Math.max(.20,C.R+.045)&&Math.abs(B.z-rzCpu)<.14&&(B.y>TY-.005||Math.abs(B.z)>1.4))cpuHit();
 }
 const SPD={y:0,c:0},REC=[],LOG=[],RP={on:0,n:0,t:0,t0:0,t1:0,i:0,sp:.3,cb:null,p:null,c:null,txt:''};let RT=0;
 const SHL={smash:'SMASH',drive:'DRIVE',cut:'CUT',lob:'LOB',side:'SIDE SPIN',n:'SHOT',serve:'SERVE'};
@@ -543,6 +574,7 @@ function cpuShot(b,st){const L=M.L,q=Math.min(L,1),z=1-q,n=C.rn;let k=pickKind(b
  const u=(a,c)=>a+(c-a)*n[2],side=C.side;   // 相手の動きと逆の隅を狙う(ラケットの向きで予告される)
  let ty=KIND[k][1];const o=Object.assign({wy:0},KIND[k][2](u,.5,n[3]<.5?-1:1));
  o.tx=side*(.36+.3*n[1])*(st?.4:k=='block'||k=='stop'?.75:1)+n[8]*.5*z*z;
+ o.vm*=1+.42*eliteCPU();
  C.kind=k;
  /* 難易度=球速。ただし遅くしすぎると山なりに打ち上がるので、元の弾道より高く上がる場合は少しずつ速さを戻す */
  shoot(b,-1,{...o});const vyRef=b.vy;let g=cl(.5+.45*L,.65,1);
@@ -673,7 +705,7 @@ function upd(dt){PS.t+=dt;CS.t+=dt;for(let i=Q.length-1;i>=0;i--){Q[i].t-=dt;if(
   else{const k=1-Math.exp(-dt*14),ox=P.bx,oz=P.bz,oy=P.by;P.bx+=(tx-P.bx)*k;P.bz+=(tz-P.bz)*k;P.by+=(ty-P.by)*k;const a=1-Math.exp(-dt*16);P.vx+=(cl((P.bx-ox)/dt,-18,18)-P.vx)*a;P.vy+=(cl(-(P.bz-oz)/dt+(P.by-oy)/dt*.5,-18,18)-P.vy)*a}}
  {P.x=P.bx;P.y=P.by;let hz=RHOME;PATH.count=0;if(ph=='rally'){if(hitBy==-1&&B.vz>0){const mz=mark(B,Math.max(0,(serving?2:1)-bs.length));if(B.z>-.1)hz=mz}else if(hitBy==1&&B.vz<0)preview()}else if(C.sa)mark({x:B.x,y:1.3,z:B.z,vx:C.sv.vx,vy:C.sv.vy,vz:C.sv.vz,wx:C.sv.wx,wy:C.sv.wy,wz:0},2);P.rd+=(hz-P.rd)*(1-Math.exp(-dt*(hz<P.rd?14:8)));rz=P.rd+cl((P.bz-1.2)*.15,-.08,.08)}
  const onlineHumanOpponent=M?.mode==='online'&&onlineRole==='host';
- const trk=ph=='rally'&&hitBy==1&&B.vz<0;cz+=((trk?cl(B.z,-1.75,-.45):-RZ)-cz)*(1-Math.exp(-dt*40));
+ const trk=ph=='rally'&&hitBy==1&&(B.vz<0||(B.midoBack&&eliteCPU()>=.55));cz+=((trk?cl(B.z,-1.75,-.45):-RZ)-cz)*(1-Math.exp(-dt*40));
  if(onlineHumanOpponent){
   const q=onlineRemote,age=Date.now()-q.sentAt;
   if(age<900){C.x=q.x;C.y=q.y;C.vx=q.vx;C.vy=q.vy;}
