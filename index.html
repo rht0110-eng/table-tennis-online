@@ -213,11 +213,29 @@ const TOUR_WOMEN=[
  ['🇺🇸','Ava Thompson'],['🇹🇼','Liu Xin-ru'],['🇭🇰','陳詠欣'],['🇯🇵','石田莉子'],
  ['🇯🇵','山口心春'],['🇪🇸','Lucía Navarro'],['🇷🇴','Elena Ionescu'],['🇩🇪','Clara Hoffmann']
 ];
+// 大会の対戦相手は各大会で世界ランキングの幅を広くする。
+const TOUR_RANKS=[
+ 320,180,96,52,23,8,
+ 260,145,82,41,17,6,
+ 410,215,110,58,20,5,
+ 290,165,90,47,14,4,
+ 370,195,102,36,12,2,
+ 240,130,75,30,10,1
+];
+// 上位10位だけを別格に強化。11位以下は順位に応じて段階的に弱くする。
+function rankCpuLevel(rank){
+ if(rank<=10)return  .92+(10-rank)*.025;
+ if(rank<=30)return  .42+(30-rank)*.012;
+ if(rank<=60)return  .25+(60-rank)*.0057;
+ if(rank<=120)return .14+(120-rank)*.0018;
+ return Math.max(.08,.14-(rank-120)*.0002);
+}
 const opp=i=>{
- const rank=Math.max(25,60-i);
  const roster=S.gender==='women'?TOUR_WOMEN:TOUR_MEN;
- const entry=roster[rank-25]||roster[0];
- return {name:entry[1],flag:entry[0],col:'hsl('+(i*47%360)+',80%,55%)',rank,L:.08+.87*i/35};
+ const index=((i%roster.length)+roster.length)%roster.length;
+ const rank=TOUR_RANKS[index]||300+index;
+ const entry=roster[index]||roster[0];
+ return {name:entry[1],flag:entry[0],col:'hsl('+(i*47%360)+',80%,55%)',rank,L:rankCpuLevel(rank)};
 };
 /* ---------- three ---------- */
 const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;document.body.prepend(R.domElement);
@@ -640,7 +658,7 @@ function howto(){const L=(a,b)=>`<div class=li style="grid-template-columns:1fr 
 function country(){ui(`${hd('所属国を選ぶ','home()')}<div class=row style="justify-content:center">${CT.map((c,i)=>btn(c[0]+' '+c[1],`S.country=${i};save();tour()`,'s'+(S.country==i?' on':''))).join('')}</div>`)}
 function tour(){if(S.country<0)return country();ui(`${hd('WORLD TOUR','home()')}<div class=list>${TN.map((n,t)=>{const lk=t+1>S.unl;return `<button class="li ${t+1==S.unl&&!S.tro[t]?'now':''}" ${lk?'disabled':''} onclick="tsel(${t})"><i>${t+1}</i><span style="font-size:19px">${n}大会</span><em>${S.tro[t]?'🏆 優勝':lk?'🔒 未開放':(S.tp[t]||0)+' / 6 勝'}</em></button>`}).join('')}</div><div class=lbl>CPU難易度</div>${dfBar('tour()')}<div class=lbl>試合形式</div>${boBar('tour()')}<div class=foot>${btn(CT[S.country][0]+' 国を変更','country()','s')}</div>`)}
 function tsel(t){const d=S.tp[t]||0;ui(`${hd(TN[t]+'大会','tour()')}<div class=list>${[0,1,2,3,4,5].map(m=>{const o=opp(t*6+m),st=STY[(t+m)%6];return `<div class="li ${m==d?'now':''}"><i>${m+1}</i><span>${o.flag} ${o.name}<small>${st[0]} ${st[1]}</small></span><em>${m<d?'勝利':'世界'+o.rank+'位'}</em></div>`}).join('')}</div><div class=lbl>CPU難易度</div>${dfBar('tsel('+t+')')}<div class=lbl>試合形式</div>${boBar('tsel('+t+')')}<div class=foot>${btn(d>=6?'決勝に再挑戦':'試合開始！','tourGo('+t+')','go')}</div>`)}
-function tourGo(t){let m=S.tp[t]||0;if(m>5)m=5;const o=opp(t*6+m);start({mode:'tour',t,m,L:cl(DFL[S.df]+(o.L-.5)*.35,.1,1.2),df:S.df,bo:S.bo,opp:o,th:TH[t]})}
+function tourGo(t){let m=S.tp[t]||0;if(m>5)m=5;const o=opp(t*6+m),difficultyOffset=(DFL[S.df]-.75)*.08;start({mode:'tour',t,m,L:cl(o.L+difficultyOffset,.08,1.2),df:S.df,bo:S.bo,opp:o,th:TH[t]})}
 const DFD=[['初心者におすすめ！<br>気軽に楽しめます','#2f86ff'],['標準的な難易度！<br>バランスの取れた戦い','#3fa9ff'],['なかなか手強い！<br>本気の勝負です','#5b6bff'],['強敵との戦い！<br>高度な打ち分けが必要','#c04bff'],['最強の相手に挑戦！<br>究極の戦い','#ff6a2b']];
 function freeSel(){const i=S.df;ui(`${hd('対戦設定','home()')}<h3 class="pn" style="margin:0;padding:10px;text-align:center;font-style:italic;font-size:clamp(18px,3.4vw,26px)">難易度を選択してください</h3><div class=cards>${DFN.map((n,k)=>`<button class="pn dc ${k==i?'on':''}" style="--c:${DFD[k][1]}" onclick="S.df=${k};save();freeSel()" aria-pressed="${k==i}"><b>${n}</b>${ART.rk('#e53935')}<em>${'★'.repeat(k+1)}<i>${'★'.repeat(4-k)}</i></em><small>${DFD[k][0]}</small></button>`).join('')}</div>${boBar('freeSel()')}<div class=foot><div class="pn info">${DFN[i]}：${DFD[i][0].replace('<br>','')}</div>${btn('試合開始！',`fre(${i})`,'go')}</div>`)}
 const fre=i=>{const L=DFL[i];S.df=i;save();start({mode:'free',L,df:i,bo:S.bo,opp:{name:'CPU・'+DFN[i],flag:'🤖',col:DFC[i],rank:Math.max(1,Math.round(60-Math.min(L,1)*50))},th:TH[S.bg%6]})};
