@@ -373,7 +373,7 @@ function award(w){if(ph!='rally')return;ph='point';lw=w;crE=Math.max(crE,w==1?1:
 function endSet(){const win=ps>cs,need=Math.ceil(M.bo/2);hist.push(ps+'-'+cs);win?setP++:setC++;
  if(setP>=need||setC>=need)return endM();
  pop(`第${setNo}セット ${win?'獲得！':'失う…'}  ${setP}-${setC}`,win?'#ffd740':'#ff8a80');setNo++;ps=cs=0;s0=-s0;rally=0;hud();Q0(2.2,nextServe)}
-function nextServe(){REC.length=0;LOG.length=0;B.mido=0;B.mc=0;CMD=null;svCam=0;PS.ty=CS.ty=null;tossing=0;sv=0;ph='serve';bs=[];serving=1;rally=0;hitBy=0;const n=ps+cs;srv=n>=20?(n%2?-s0:s0):(Math.floor(n/2)%2?-s0:s0);
+function nextServe(){REC.length=0;LOG.length=0;B.mido=0;B.mc=0;svCam=0;PS.ty=CS.ty=null;tossing=0;sv=0;ph='serve';bs=[];serving=1;rally=0;hitBy=0;const n=ps+cs;srv=n>=20?(n%2?-s0:s0):(Math.floor(n/2)%2?-s0:s0);
  if(Math.max(ps,cs)>=10&&ps!=cs){const nd=Math.ceil(M.bo/2),mp=ps>cs?setP+1>=nd:setC+1>=nd;pop((mp?'MATCH POINT':'SET POINT')+(ps>cs?'!':' (相手)'),'#ff4081')}
  C.tg.x=0;C.tg.y=1;C.sa=0;C.bk=C.sw=C.sws=0;B.vx=B.vy=B.vz=B.wx=B.wy=B.wz=0;hud();
  if(srv==-1){B.x=rnd(-.5,.5);B.y=1.3;B.z=-1.5;$('hint').textContent=trText('相手のサーブ');Q0(1,cpuServe)}
@@ -464,16 +464,6 @@ addEventListener('pointerdown',e=>{if(RP.on){e.stopPropagation();RP.end()}},true
 function spdRender(){const e=$('spd');if(!e)return;const f=(l,v,c)=>v?`<div style="color:${c}">${l} <b>${v}</b> km/h</div>`:'';e.innerHTML=trText(f('YOU',SPD.y,SPD.y>=200?'#ff5252':'#ffd740')+f('CPU',SPD.c,SPD.c>=200?'#ff5252':'#80d8ff'));e.style.opacity=e.innerHTML?.88:0}
 function showSpd(h,l){const k=Math.round(Math.hypot(B.vx,B.vy,B.vz)*KMH);SPD[h==1?'y':'c']=k;LOG.push({t:RT,who:h,k,l:l||'n'});spdRender()}
 function afterHit(h,ty,s){if(h==-1){B.mido=0;B.mc=0}showSpd(h,ty);hitBy=h;bs=[];serving=0;rally++;if(rally>mxr)mxr=rally;if(h==1){setCpu();if(S.sh[ty]!=null)S.sh[ty]++}fx(ty,s);if(rally%4==0)crE=Math.max(crE,.5);if(rally%10==0)pop(rally+' RALLY!','#ffd740');hud()}
-/* 打ち方の予約: クリック/キーで指定すると、次の打球がその打ち方になる */
-let CMD=null;
-const CMDS={drive:['ドライブ',{vm:9.5,D:1.05,wx:140,wy:0}],cut:['カット',{vm:5,D:.65,wx:-120,wy:0}],lob:['ロブ',{vm:3,D:1.2,wx:-20,wy:0}],smash:['スマッシュ',{vm:13.5,D:.95,wx:20,wy:0}],sl:['左カーブ',{vm:6.5,D:.95,wx:20,wy:80}],sr:['右カーブ',{vm:6.5,D:.95,wx:20,wy:-80}]};
-// 打球キー: 次の自分の返球に指定した球種を適用する。
-const SHOT_KEYS={KeyZ:'drive',KeyX:'smash',KeyC:'cut',KeyV:'lob'};
-function arm(k){if(CMDS[k])CMD=k;}
-addEventListener('keydown',e=>{
- const k=SHOT_KEYS[e.code];
- if(k&&run&&!paused&&ph==='rally'&&!e.repeat){CMD=k;pop(CMDS[k][0]+' 予約',k==='smash'?'#ff5252':k==='drive'?'#ffd740':'#80d8ff');e.preventDefault();}
-});
 /* 打ち方テーブル: ラケットの向き(A/D/W/S)×振り方 */
 const TQ={
  A:{up:['カーブドライブ','curve','side',7.8,1.0,100,90],down:['左サイドカット','cut','cut',4.8,.7,-110,80],smash:['スライドスマッシュ','smash','smash',12.5,.95,20,55],lob:['カーブロブ','lob','lob',3,1.2,-20,80],side:['チキータ','chiquita','side',6.5,.8,80,95],n:['フリック','flick','drive',7.5,.95,55,0]},
@@ -512,7 +502,6 @@ const AK={KeyA:0,KeyD:0,KeyW:0,KeyS:0};let AR=0,TLR=0;const aim=()=>AK.KeyD-AK.K
 addEventListener('keydown',e=>{if(e.code in AK)AK[e.code]=1});addEventListener('keyup',e=>{if(e.code in AK)AK[e.code]=0});addEventListener('blur',()=>{AK.KeyA=AK.KeyD=AK.KeyW=AK.KeyS=0});
 function playerHit(){
  const dx=B.x-P.x,dy=B.y-P.y,vx=P.vx,vy=P.vy,s=Math.hypot(vx,vy),off=Math.hypot(dx,dy)*.6,hi=B.y>TY+.22;
- const requested=CMD;CMD=null;
  let ty='n',o={tx:vx*.1+dx*1.5,D:cl(.6+s*.05+Math.max(vy,0)*.02,.6,1.15),vm:5.5+s*.35,wx:30,wy:0};
  // 自動判定も従来より低い振り速度でドライブ・スマッシュが出るようにする。
  if(s>4.8&&hi){ty='smash';o.vm=Math.min(15,12+(s-4.8)*.5);o.D=.95;o.wx=20}
@@ -524,12 +513,6 @@ function playerHit(){
   const cls=ty=='n'&&o.wy?'side':ty;
   const q=pickTech(cls,aim(),tilt());
   if(q){ty=q.ty;o.vm=q.vm*(.9+Math.min(s,8)*.025);o.D=q.D;o.wx=q.wx;o.wy=q.wy;o.sw=q.sw;o.nm=q.name}
- }
- // Z/X/C/Vで選んだ球種を優先。低い球でスマッシュを選んだ場合はドライブに切り替える。
- if(requested&&CMDS[requested]){
-  const selected=requested==='smash'&&!hi?'drive':requested;
-  ty=selected;
-  const q=CMDS[selected][1];o.vm=q.vm;o.D=q.D;o.wx=q.wx;o.wy=q.wy;o.sw=selected;o.nm=CMDS[selected][0];
  }
  const rb=RB[S.rb||0];o.wx*=rb.sp;o.wy=(o.wy||0)*rb.sp;o.vm*=rb.v;if(rb.rev)o.wx=-B.wx*.7/SPIN;
  const sweet=off<.05;
@@ -731,7 +714,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
  const a=TL.geometry.attributes.position.array;for(let i=47;i>=3;i--)a[i]=a[i-3];a[0]=B.x;a[1]=B.y;a[2]=B.z;TL.geometry.attributes.position.needsUpdate=true;TL.material.color.set(tcol);TL.visible=run>0;
  {const v=Math.hypot(B.vx,B.vy,B.vz),on=Math.abs(B.x)<.7625&&Math.abs(B.z)<1.37&&B.y>TY-.05,sy=on?TY+.004:.004,h=Math.max(0,B.y-sy);bsh.visible=run>0;bsh.position.set(B.x,sy,B.z);bsh.scale.setScalar(1+h*.45);bsh.material.opacity=.45*cl(1-h/1.7,0,1);
   for(let k=0;k<8;k++){const g=gh[k],i3=(k*2+1)*3;g.visible=run>0&&v>5;g.position.set(a[i3],a[i3+1],a[i3+2]);g.scale.setScalar(1-k*.09);g.material.opacity=.3*(1-k/8)*cl((v-5)/6,0,1);g.material.color.set(tcol)}}
- { {const h=$('help'),on=run>0&&!paused&&ph=='rally';h.style.display=on?'block':'none';const t=matchMedia('(pointer:coarse)').matches?'指で移動':'矢印キー／マウスで移動';const guide=t+'｜Z:ドライブ X:スマッシュ C:カット V:ロブ';if(h.textContent!=trText(guide))h.textContent=trText(guide)}}
+ { {const h=$('help'),on=run>0&&!paused&&ph=='rally';h.style.display=on?'block':'none';const t=matchMedia('(pointer:coarse)').matches?'指で打つ':'マウスで打つ';if(h.textContent!=trText(t))h.textContent=trText(t)}}
  crowdUp(t,dt);
  PR.visible=CR.visible=run>0;PR.position.set(P.x,lift(P.x,P.y,rz),rz);PR.rotation.z=cl(-P.vx*.04,-.7,.7);PR.rotation.x=cl(-P.vy*.04,-.7,.7);AR+=(aim()-AR)*(1-Math.exp(-dt*18));TLR+=(tilt()-TLR)*(1-Math.exp(-dt*18));PR.rotation.y=-AR*.7;
  if(SA.on){PR.rotation.z=SA.rz;PR.rotation.x=SA.rx}else{const f=follow(PS),w=windup(),v=f.map((x,i)=>x+w[i]);PR.position.x+=v[0];PR.position.y=lift(PR.position.x,P.y+v[1],rz+v[2]);PR.position.z+=v[2];PR.rotation.x+=v[3]-TLR*.5;PR.rotation.z+=v[4]}if(run&&!paused&&ph=='serve'&&srv==1&&!SA.on){PR.position.set(FPR[0]+Math.sin(t/700)*.004,FPR[1]+Math.sin(t/900)*.004,FPR[2]);PR.rotation.set(-.1,-AR*.7,0)}
