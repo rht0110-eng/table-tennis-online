@@ -621,7 +621,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
   C.sw*=Math.exp(-dt*9);const appr=ph=='rally'&&hitBy==1&&B.vz<0&&B.z<.6;if(appr&&(B.z-C.hz)/Math.max(.5,-B.vz)<.07)C.sw=Math.max(C.sw,.9);
  if(!C.sa)C.bk+=((appr&&C.sw<.5?1:0)-C.bk)*(1-Math.exp(-dt*10));C.sws+=(C.sw-C.sws)*(1-Math.exp(-dt*35));
  {const z=C.sa?B.z:cz,f=follow(CS),w=cpuWind(),v=f.map((x,i)=>x+w[i]),x=C.x-v[0]*1.6,zz=z-v[2]*1.6,y=C.y+v[1]*1.6;CR.position.set(x,lift(x,y,zz),zz);
- CR.rotation.set(cl(-C.vy*.03,-.4,.4)-v[3]*1.2,Math.PI,cl(C.vx*.03,-.4,.4)+v[4]*1.2);if(M?.mode==='online'&&(onlineRole==='guest'||onlineRole==='host')){const q=onlineRole==='guest'?{aim:aim(),tilt:tilt()}:onlineRemote;CR.rotation.y=Math.PI+(q.aim||0)*.7;CR.rotation.x-= (q.tilt||0)*.5}}
+ CR.rotation.set(cl(-C.vy*.03,-.4,.4)-v[3]*1.2,Math.PI,cl(C.vx*.03,-.4,.4)+v[4]*1.2);if(M?.mode==='online'&&(onlineRole==='guest'||onlineRole==='host')){const q=onlineRole==='guest'?{aim:aim(),tilt:-tilt()}:onlineRemote;CR.rotation.y=Math.PI+(q.aim||0)*.7;CR.rotation.x-= (q.tilt||0)*.5}}
  if(M?.mode==='online'&&onlineRole==='guest'&&onlineHostRacketPose){const r=onlineHostRacketPose;PR.position.set(r[0],r[1],r[2]);PR.rotation.set(r[3],r[4],r[5]);}
  unbury(PR);unbury(CR);
  if(RP.on)replayPose();else if(run&&!paused&&(ph=='rally'||ph=='point')&&M){RT+=dt;REC.push({t:RT,b:[B.x,B.y,B.z,B.vx,B.vy,B.vz,B.wx,B.wy,B.wz],p:[PR.position.x,PR.position.y,PR.position.z,PR.rotation.x,PR.rotation.y,PR.rotation.z],c:[CR.position.x,CR.position.y,CR.position.z,CR.rotation.x,CR.rotation.y,CR.rotation.z]});while(REC.length&&REC[0].t<RT-7)REC.shift()}
@@ -813,7 +813,7 @@ function onlineGuestFrame(dt) {
   if (hit || keyboardPaddleActive()) {
     const x = keyboardPaddleActive()?cl(onlineRemote.x-(paddleKeys.ArrowRight-paddleKeys.ArrowLeft)*1.65*dt,-1.5,1.5):cl(v3.x, -1.5, 1.5), y = keyboardPaddleActive()?cl(onlineRemote.y+(paddleKeys.ArrowUp-paddleKeys.ArrowDown)*1.65*dt,.4,1.7):cl(v3.y, .4, 1.7), elapsed = Math.max(.008, (now - old.at) / 1000);
     const vx = cl((x - old.x) / elapsed, -18, 18), vy = cl((y - old.y) / elapsed, -18, 18);
-    onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: aim(), tilt: tilt(), rb: S.rb || 0, sentAt: Date.now() };
+    onlineRemote = { ...onlineRemote, x, y, vx, vy, aim: aim(), tilt: onlineRole === 'guest' ? -tilt() : tilt(), rb: S.rb || 0, sentAt: Date.now() };
     C.x = x; C.y = y; C.vx = vx; C.vy = vy;
     onlinePrev = { x, y, at: now };
   }
